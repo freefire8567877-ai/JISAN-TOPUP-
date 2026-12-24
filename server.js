@@ -94,7 +94,8 @@ function imgSet(next, k, v) {
   if (v) m[k] = v; else delete m[k];
   next.images = Object.keys(m).length ? m : null;
 }
-function uploadedFiles(c) {
+function uploadedFiles(c) { return baseUploadedFiles(c).concat(catImages(c)); }
+function baseUploadedFiles(c) {
   const out = [c.logo, c.ffBanner].concat(Array.isArray(c.banners) ? c.banners : []);
   if (c.images && typeof c.images === 'object') Object.keys(c.images).forEach(function (k) { out.push(c.images[k]); });
   return out.filter(isUploaded);
@@ -138,6 +139,76 @@ function sanitizeBanners(list) {
     throw new Error('ব্যানারের নাম ঠিক নেই');
   });
 }
+
+function cxClient() {
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-cx]');
+    if (!a) return;
+    e.preventDefault();
+    var list = JSON.parse(a.dataset.cx), name = a.querySelector('p').textContent;
+    var o = document.createElement('div'), v = document.getElementById('uidView').cloneNode(true);
+    o.style.cssText = 'position:fixed;inset:0;z-index:40;overflow:auto;background:var(--bg,#eef3fd)';
+    v.hidden = false; o.appendChild(v);
+    var q = function (s) { return v.querySelector(s); }, all = function (s) { return v.querySelectorAll(s); };
+    var pick = function (set, el) { set.forEach(function (x) { x.classList.remove('on'); }); el.classList.add('on'); };
+    q('h1').textContent = name;
+    var img = q('.pv-img img'); img.src = a.querySelector('img').getAttribute('src'); img.alt = name; img.style.objectFit = 'contain';
+    var grid = q('.pk-grid'), inp = q('#uidInp'), pn = q('#uidPname');
+    grid.textContent = list.length ? '' : 'এখনো কোনো প্যাকেজ যোগ করা হয়নি';
+    q('#uidNeed').textContent = '0'; inp.value = ''; pn.className = 'pname'; pn.textContent = '';
+    list.forEach(function (p) {
+      var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pk';
+      var s = document.createElement('span'), t = document.createElement('b');
+      s.textContent = p.label; t.textContent = 'BDT ' + p.price; btn.appendChild(s); btn.appendChild(t);
+      btn.onclick = function () { pick(all('.pk'), btn); q('#uidNeed').textContent = p.price; };
+      grid.appendChild(btn);
+    });
+    all('.po').forEach(function (b) { b.onclick = function () { pick(all('.po'), b); }; });
+    inp.oninput = function () { inp.value = inp.value.replace(/\D/g, ''); pn.className = 'pname'; };
+    q('#uidChk').onclick = function () {
+      var id = inp.value.trim(), ok = id.length >= 6;
+      pn.className = 'pname ' + (ok ? 'ok' : 'err');
+      pn.textContent = ok ? 'আইডি: ' + id : 'সঠিক প্লেয়ার আইডি দিন';
+    };
+    var close = function () { o.remove(); window.removeEventListener('hashchange', close); };
+    q('.pv-back').onclick = close;
+    window.addEventListener('hashchange', close);
+    q('#uidBuy').href = '#login';
+    document.body.appendChild(o);
+  });
+}
+const DEFAULT_CATS = [{ title: 'BONUS OFFER', items: [{ name: 'PREMIUM USER', url: '', img: '' }, { name: 'FRIDAY OFFER', url: '', img: '' }] }];
+function sanitizeCats(list) {
+  if (!Array.isArray(list)) throw new Error('ক্যাটাগরির তথ্য ঠিক নেই');
+  const txt = function (v, n) { return String(v || '').trim().slice(0, n); };
+  return list.slice(0, 10).map(function (c) {
+    return {
+      title: txt(c && c.title, 40) || 'NEW CATEGORY',
+      items: (Array.isArray(c && c.items) ? c.items : []).slice(0, 12).map(function (it) {
+        const img = it && typeof it.img === 'string' && SAFE_FILE.test(it.img) ? it.img : '';
+        const lines = it && typeof it.pk === 'string' ? it.pk.split('\n').map(function (l) { const x = l.split('='); return { label: x[0], price: x[1] }; }) : (it && it.packages) || [];
+        const packages = lines.map(function (p) { return { label: txt(p.label, 60), price: Number(p.price) }; }).filter(function (p) { return p.label && p.price > 0; }).slice(0, 30);
+        return { name: txt(it && it.name, 40) || 'OFFER', url: cleanUrl(it && it.url), img: img, packages: packages };
+      })
+    };
+  });
+}
+function catImages(cfg) {
+  const out = [];
+  ((cfg && cfg.cats) || []).forEach(function (c) { (c.items || []).forEach(function (i) { if (i.img) out.push(i.img); }); });
+  return out;
+}
+function catsHtml() {
+  return (config.cats || DEFAULT_CATS).filter(function (c) { return c.items.length; }).map(function (c) {
+    return '<div class="sec"><h2><em>' + esc(c.title) + '</em></h2></div>\n  <div class="grid">' + c.items.map(function (i) {
+      const src = i.img ? '/uploads/' + i.img : '/Main%20logo.jpg';
+      const pk = i.packages || [];
+      const open = 'href="#" data-cx="' + esc(JSON.stringify(pk)) + '"';
+      return '<a class="card" ' + open + '><div class="thumb ph"><img src="' + src + '" alt="' + esc(i.name) + '" loading="lazy"' + (i.img ? '' : ' style="object-fit:contain"') + '></div><p>' + esc(i.name) + '</p></a>';
+    }).join('') + '</div>\n  ';
+  }).join('') + CX_JS;
+}
+const CX_JS = '<script>(' + cxClient.toString() + ')();</script>';
 
 function cleanUrl(u) {
   u = String(u == null ? '' : u).trim().slice(0, 300);
@@ -195,6 +266,7 @@ function loadLocal() {
       const b = sanitizeBanners(j.banners).filter(function (e) { return !isUploaded(e) || fs.existsSync(path.join(UPLOAD_DIR, e)); });
       config.banners = b.length ? b : null;
     }
+    if (Array.isArray(j.cats)) { try { config.cats = sanitizeCats(j.cats); } catch (e) {} }
     if (j.quick) config.quick = sanitizeQuick(j.quick);
   } catch (e) {}
   cfgVersion++;
@@ -485,6 +557,7 @@ function applySiteConfig(html) {
     }
   }
   html = applyProducts(html);
+  html = html.replace(/<div class="sec"><h2><em>FREE FIRE TOPUP/, function (m) { return catsHtml() + m; });
   html = applyTexts(html, inj);
   if (inj.length) html = html.replace('window.ACCOUNT_CONFIG = window.ACCOUNT_CONFIG || {};', function (m) { return m + '\n' + inj.join('\n'); });
   return html;
@@ -609,6 +682,7 @@ function currentView() {
   });
   const P = config.prod || {}, T = config.texts || {};
   return {
+    cats: config.cats || DEFAULT_CATS,
     images: images,
     products: PRODUCTS.map(function (p) {
       const c = P[p.key] || {}, d = defs[p.key] || { name: '', title: '', pill: '', packages: [], rules: [] };
@@ -723,6 +797,27 @@ async function handleApi(req, res, pathname) {
       const next = Object.assign({}, config);
       imgSet(next, body.kind, fname);
       await commit(next, 'Update ' + kind.prefix, [{ name: fname, buf: buf }], old ? [old] : []);
+      return sendJson(res, 200, currentView());
+    }
+
+    if (req.method === 'POST' && pathname === '/api/admin/cats') {
+      const body = await readJson(req, 12 * 1024 * 1024);
+      const cats = sanitizeCats(body.cats), add = [], known = catImages(config);
+      cats.forEach(function (c, ci) {
+        c.items.forEach(function (it, ii) {
+          if (known.indexOf(it.img) === -1) it.img = '';
+          const data = ((body.cats[ci].items || [])[ii] || {}).dataUrl;
+          if (!data) return;
+          const m = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(data));
+          const buf = m && Buffer.from(m[2], 'base64');
+          const ext = buf && buf.length <= MAX_UPLOAD_BYTES && detectImage(buf);
+          if (!ext) throw new Error('ছবিটা ঠিক নেই বা ৩MB এর বেশি');
+          it.img = 'cat-' + Date.now() + '-' + ci + '-' + ii + '.' + ext;
+          add.push({ name: it.img, buf: buf });
+        });
+      });
+      const next = Object.assign({}, config, { cats: cats }), keep = catImages(next);
+      await commit(next, 'Update categories', add, known.filter(function (n) { return keep.indexOf(n) === -1; }));
       return sendJson(res, 200, currentView());
     }
 
