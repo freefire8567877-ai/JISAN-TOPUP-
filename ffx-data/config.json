@@ -62,5 +62,35 @@
       ]
     }
   },
-  "texts": null
+  "texts": null,
+  "cats": [
+    {
+      "title": "BONUS OFFER",
+      "items": [
+        {
+          "name": "PREMIUM USER",
+          "url": "",
+          "img": "",
+          "packages": []
+        },
+        {
+          "name": "FRIDAY OFFER",
+          "url": "",
+          "img": "",
+          "packages": []
+        }
+      ]
+    },
+    {
+      "title": "NEW CATEGORY",
+      "items": [
+        {
+          "name": "OFFER",
+          "url": "",
+          "img": "",
+          "packages": []
+        }
+      ]
+    }
+  ]
 }
