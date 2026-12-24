@@ -538,7 +538,8 @@ function drawSite(){
      '<div class="s-quick">'+q.map(function(x,i){
         return '<div class="ed"><span class="s-q"><span class="s-ic">'+svgi(QICON[i],1)+'</span><b>'+esc(x.label)+'</b></span>'+pen('Edit '+QNAME[i],'q'+i)+'</div>';
      }).join('')+'</div>'+
-     '<div class="s-sec"><i></i><h3>CATEGORIES</h3></div><button type="button" class="btn" data-edit="cats">+ ক্যাটাগরি যোগ / এডিট করুন ('+c.cats.length+')</button>'+
+     c.cats.map(function(k){return '<div class="s-sec"><i></i><h3>'+esc(k.title)+'</h3></div><div class="s-grid">'+k.items.map(function(it){return '<div class="ed"><div class="s-card" data-edit="cats"><div class="im"><img src="'+esc(it.img?'/uploads/'+it.img:logo)+'" alt=""'+(it.img?'':' style="object-fit:contain"')+'></div><div class="cl">'+esc(it.name)+'</div></div></div>'}).join('')+'</div>'}).join('')+
+      '<button type="button" class="btn block" data-edit="cats" style="margin-top:12px">+ ক্যাটাগরি যোগ / এডিট করুন</button>'+
       sec('sec1')+'<div class="s-grid">'+top.map(pc).join('')+'</div>'+
      sec('sec2')+'<div class="s-grid">'+uc.map(pc).join('')+'</div>'+
      '<div class="s-sec"><i></i><h3>POPUP</h3></div>'+
@@ -668,27 +669,43 @@ function sc(num,ic,title,sub,cls){
 
 function editCats(){
   var draft=JSON.parse(JSON.stringify(state.cfg.cats));
+  draft.forEach(function(c){c.items.forEach(function(it){if(!(it.packages&&it.packages.length))it.packages=[{label:'',name:'',price:''}]})});
   openSheet('ক্যাটাগরি',function(b){
     var box=document.createElement('div');b.appendChild(box);
-    function btn(a,t,c){return '<button type="button" class="btn '+(c||'')+'" data-a="'+a+'">'+t+'</button>'}
-    function inp(k,v,p){return '<input class="inp" style="margin-bottom:8px" data-k="'+k+'" value="'+esc(v)+'" placeholder="'+p+'">'}
+    var S='width:16px;height:16px';
+    function lab(t,k,v,ph,extra){return '<label class="lb">'+t+'</label><input class="inp" data-k="'+k+'" value="'+esc(v==null?'':v)+'" placeholder="'+(ph||'')+'" '+(extra||'')+'>'}
+    function ib(a,n,off){return '<button type="button" class="ib'+(a.indexOf('del')===0?' del':'')+'" data-a="'+a+'"'+(off?' disabled':'')+'>'+icon(n,S)+'</button>'}
+    function pkRow(x,i,len){return '<div class="pk-row" data-p="'+i+'"><div class="rowhd"><b><span class="rn">Package '+(i+1)+'</span></b><div class="rowact">'+ib('up','up',i===0)+ib('down','down',i===len-1)+ib('delPk','trash')+'</div></div>'+
+      lab('Package name','label',x.label,'e.g. 100 Diamond')+'<div class="g2"><div>'+lab('Price (BDT)','price',x.price,'85','inputmode="decimal"')+'</div><div>'+lab('Order name <span class="opt">(optional)</span>','name',x.name,'Same as name')+'</div></div></div>'}
+    function card(it,ii){return '<div data-i="'+ii+'" style="border-top:3px solid #cbd5e1;padding-top:12px;margin-top:14px"><b>Card '+(ii+1)+'</b>'+
+      '<label class="lb">Card image '+(it.dataUrl||it.img?'✓':'')+'</label><input type="file" accept="image/png,image/jpeg,image/webp">'+
+      lab('Card name','name',it.name,'e.g. 100 Diamond')+lab('Page title','title',it.title,'খালি রাখলে কার্ডের নাম')+lab('Badge text','pill',it.pill,'২ সেকেন্ডে টপআপ')+
+      '<h4 style="margin:14px 0 8px">Packages &amp; prices</h4>'+(it.packages||[]).map(function(x,i){return pkRow(x,i,it.packages.length)}).join('')+
+      '<button type="button" class="btn ghost block" data-a="addPk">'+icon('plus',S)+'Add package</button> <button type="button" class="btn danger sm" data-a="delItem">কার্ড মুছুন</button></div>'}
     function draw(){
-      box.innerHTML=draft.map(function(c,ci){
-        return '<div data-c="'+ci+'" style="border:2px solid #cbd5e1;border-radius:12px;padding:10px;margin-bottom:12px">'+inp('title',c.title,'ক্যাটাগরির নাম')+
-          c.items.map(function(it,ii){return '<div data-i="'+ii+'" style="border-top:1px solid #cbd5e1;padding:10px 0">'+inp('name',it.name,'কার্ডের নাম')+'<textarea class="inp" rows="4" data-k="pk" placeholder="প্যাকেজ, প্রতি লাইনে একটা:\n25 Diamond = 22\n50 Diamond = 40">'+esc(it.pk!=null?it.pk:(it.packages||[]).map(function(p){return p.label+' = '+p.price}).join('\n'))+'</textarea>'+
-            '<input type="file" accept="image/png,image/jpeg,image/webp"><small>'+(it.dataUrl||it.img?' ✓ ছবি আছে':' ছবি নেই')+'</small> '+btn('delItem','কার্ড মুছুন','danger')+'</div>'}).join('')+
-          btn('addItem','+ কার্ড')+' '+btn('delCat','ক্যাটাগরি মুছুন','danger')+'</div>'}).join('')+btn('addCat','+ নতুন ক্যাটাগরি')+' '+btn('save','Save');
+      box.innerHTML=draft.map(function(c,ci){return '<div data-c="'+ci+'" style="border:2px solid #94a3b8;border-radius:14px;padding:10px;margin-bottom:14px">'+lab('ক্যাটাগরির নাম','title',c.title)+
+        c.items.map(card).join('')+'<div class="btns"><button type="button" class="btn sm" data-a="addItem">+ কার্ড</button><button type="button" class="btn danger sm" data-a="delCat">ক্যাটাগরি মুছুন</button></div></div>'}).join('')+
+        '<div class="btns"><button type="button" class="btn" data-a="addCat">+ নতুন ক্যাটাগরি</button><button type="button" class="btn" data-a="save">Save</button></div>';
     }
-    function at(el){var c=el.closest('[data-c]'),i=el.closest('[data-i]');return {ci:c&&+c.dataset.c,ii:i&&+i.dataset.i}}
-    box.oninput=function(e){var k=e.target.dataset.k;if(!k)return;var p=at(e.target);(p.ii==null?draft[p.ci]:draft[p.ci].items[p.ii])[k]=e.target.value};
-    box.onchange=async function(e){if(e.target.type!=='file'||!e.target.files[0])return;var p=at(e.target);
-      try{draft[p.ci].items[p.ii].dataUrl=await prepImage(e.target.files[0],600,true);draw()}catch(x){toast(x.message,'bad')}};
-    box.onclick=async function(e){var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a,p=at(el);
-      if(a==='addCat')draft.push({title:'',items:[{name:'',url:'',img:''}]});
-      else if(a==='addItem')draft[p.ci].items.push({name:'',url:'',img:''});
-      else if(a==='delItem'){if(!confirm('কার্ডটা মুছবেন?'))return;draft[p.ci].items.splice(p.ii,1)}
-      else if(a==='delCat'){if(!confirm('পুরো ক্যাটাগরি মুছবেন?'))return;draft.splice(p.ci,1)}
-      else{el.disabled=true;try{state.cfg=await api('/api/admin/cats',{cats:draft});drawSite();closeSheet();toast('সেভ হয়েছে','ok')}catch(x){toast(x.message,'bad');el.disabled=false}return}
+    function at(el){var c=el.closest('[data-c]'),i=el.closest('[data-i]'),p=el.closest('[data-p]');
+      var o={ci:c&&+c.dataset.c,ii:i?+i.dataset.i:null,pi:p?+p.dataset.p:null};
+      o.cat=c&&draft[o.ci];o.it=i&&o.cat.items[o.ii];return o}
+    function blank(){return {name:'',img:'',packages:[{label:'',name:'',price:''}]}}
+    box.oninput=function(e){var k=e.target.dataset.k;if(!k)return;var o=at(e.target);(o.pi!=null?o.it.packages[o.pi]:o.it||o.cat)[k]=e.target.value};
+    box.onchange=async function(e){if(e.target.type!=='file'||!e.target.files[0])return;var o=at(e.target);
+      try{o.it.dataUrl=await prepImage(e.target.files[0],600,true);draw()}catch(x){toast(x.message,'bad')}};
+    box.onclick=async function(e){var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a,o=at(el),pk=o.it&&(o.it.packages=o.it.packages||[]);
+      if(a==='addCat')draft.push({title:'',items:[blank()]});
+      else if(a==='addItem')o.cat.items.push(blank());
+      else if(a==='addPk')pk.push({label:'',name:'',price:''});
+      else if(a==='up'||a==='down'){var j=o.pi+(a==='up'?-1:1),t=pk[o.pi];pk[o.pi]=pk[j];pk[j]=t}
+      else if(a==='delPk'){if(!confirm('Delete this package?'))return;pk.splice(o.pi,1)}
+      else if(a==='delItem'){if(!confirm('কার্ডটা মুছবেন?'))return;o.cat.items.splice(o.ii,1)}
+      else if(a==='delCat'){if(!confirm('পুরো ক্যাটাগরি মুছবেন?'))return;draft.splice(o.ci,1)}
+      else{
+        var bad=draft.some(function(c){return c.items.some(function(it){return (it.packages||[]).some(function(p){var v=String(p.price).trim();if(!p.label.trim()&&!v)return false;return !p.label.trim()||!v||!(Number(v)>=0)})})});
+        if(bad){toast('প্রতিটা প্যাকেজে নাম আর সঠিক দাম দিন','bad');return}
+        el.disabled=true;try{state.cfg=await api('/api/admin/cats',{cats:draft});drawSite();closeSheet();toast('সেভ হয়েছে','ok')}catch(x){toast(x.message,'bad');el.disabled=false}return}
       draw()};
     draw();
   });

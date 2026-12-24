@@ -145,13 +145,14 @@ function cxClient() {
     var a = e.target.closest && e.target.closest('[data-cx]');
     if (!a) return;
     e.preventDefault();
-    var list = JSON.parse(a.dataset.cx), name = a.querySelector('p').textContent;
+    var d = JSON.parse(a.dataset.cx), list = d.p, name = a.querySelector('p').textContent;
     var o = document.createElement('div'), v = document.getElementById('uidView').cloneNode(true);
     o.style.cssText = 'position:fixed;inset:0;z-index:40;overflow:auto;background:var(--bg,#eef3fd)';
     v.hidden = false; o.appendChild(v);
     var q = function (s) { return v.querySelector(s); }, all = function (s) { return v.querySelectorAll(s); };
     var pick = function (set, el) { set.forEach(function (x) { x.classList.remove('on'); }); el.classList.add('on'); };
-    q('h1').textContent = name;
+    q('h1').textContent = d.t || name;
+    if (d.b) { var pill = q('.pv-pill'); pill.lastChild.textContent = d.b; }
     var img = q('.pv-img img'); img.src = a.querySelector('img').getAttribute('src'); img.alt = name; img.style.objectFit = 'contain';
     var grid = q('.pk-grid'), inp = q('#uidInp'), pn = q('#uidPname');
     grid.textContent = list.length ? '' : 'এখনো কোনো প্যাকেজ যোগ করা হয়নি';
@@ -186,9 +187,8 @@ function sanitizeCats(list) {
       title: txt(c && c.title, 40) || 'NEW CATEGORY',
       items: (Array.isArray(c && c.items) ? c.items : []).slice(0, 12).map(function (it) {
         const img = it && typeof it.img === 'string' && SAFE_FILE.test(it.img) ? it.img : '';
-        const lines = it && typeof it.pk === 'string' ? it.pk.split('\n').map(function (l) { const x = l.split('='); return { label: x[0], price: x[1] }; }) : (it && it.packages) || [];
-        const packages = lines.map(function (p) { return { label: txt(p.label, 60), price: Number(p.price) }; }).filter(function (p) { return p.label && p.price > 0; }).slice(0, 30);
-        return { name: txt(it && it.name, 40) || 'OFFER', url: cleanUrl(it && it.url), img: img, packages: packages };
+        const packages = ((it && it.packages) || []).map(function (p) { return { label: txt(p.label, 140), name: txt(p.name, 100), price: Number(p.price) }; }).filter(function (p) { return p.label && p.price >= 0; }).slice(0, 40);
+        return { name: txt(it && it.name, 40) || 'OFFER', title: txt(it && it.title, 60), pill: txt(it && it.pill, 60), img: img, packages: packages };
       })
     };
   });
@@ -203,7 +203,7 @@ function catsHtml() {
     return '<div class="sec"><h2><em>' + esc(c.title) + '</em></h2></div>\n  <div class="grid">' + c.items.map(function (i) {
       const src = i.img ? '/uploads/' + i.img : '/Main%20logo.jpg';
       const pk = i.packages || [];
-      const open = 'href="#" data-cx="' + esc(JSON.stringify(pk)) + '"';
+      const open = 'href="#" data-cx="' + esc(JSON.stringify({ p: pk, t: i.title || '', b: i.pill || '' })) + '"';
       return '<a class="card" ' + open + '><div class="thumb ph"><img src="' + src + '" alt="' + esc(i.name) + '" loading="lazy"' + (i.img ? '' : ' style="object-fit:contain"') + '></div><p>' + esc(i.name) + '</p></a>';
     }).join('') + '</div>\n  ';
   }).join('') + CX_JS;
