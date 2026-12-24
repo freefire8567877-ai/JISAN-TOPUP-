@@ -69,15 +69,29 @@
       "items": [
         {
           "name": "PREMIUM USER",
-          "url": "",
+          "title": "WEEKLY Offer",
+          "pill": "২ সেকেন্ডে টপআপ",
           "img": "",
-          "packages": []
+          "packages": [
+            {
+              "label": "WEEKLY",
+              "name": "",
+              "price": 150
+            }
+          ]
         },
         {
           "name": "FRIDAY OFFER",
-          "url": "",
+          "title": "WEEKLY",
+          "pill": "২ সেকেন্ডে টপআপ",
           "img": "",
-          "packages": []
+          "packages": [
+            {
+              "label": "WEEKLY",
+              "name": "",
+              "price": 90
+            }
+          ]
         }
       ]
     }
