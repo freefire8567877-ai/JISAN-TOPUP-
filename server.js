@@ -148,7 +148,7 @@ function cxClient() {
     var d = JSON.parse(a.dataset.cx), list = d.p, name = a.querySelector('p').textContent;
     var o = document.createElement('div'), v = document.getElementById('uidView').cloneNode(true);
     o.style.cssText = 'position:fixed;inset:0;z-index:40;overflow:auto;background:var(--bg,#eef3fd)';
-    v.hidden = false; o.appendChild(v);
+    v.hidden = false; v.dataset.card = name; o.appendChild(v);
     var q = function (s) { return v.querySelector(s); }, all = function (s) { return v.querySelectorAll(s); };
     var pick = function (set, el) { set.forEach(function (x) { x.classList.remove('on'); }); el.classList.add('on'); };
     q('h1').textContent = d.t || name;
@@ -209,6 +209,26 @@ function catsHtml() {
   }).join('') + CX_JS;
 }
 const CX_JS = '<script>(' + cxClient.toString() + ')();</script>';
+
+function priceOf(b) {
+  if (b.view === 'custom') {
+    for (const c of config.cats || DEFAULT_CATS) for (const i of c.items) {
+      if (i.name !== b.card) continue;
+      const p = (i.packages || []).find(function (x) { return x.label === b.pack; });
+      if (p && p.price > 0) return { product: i.name, pack: p.name || p.label, price: p.price };
+    }
+    return null;
+  }
+  if (!/^(ff|uid|wm|wl|lu|in)$/.test(b.view)) return null;
+  const html = applySiteConfig(fs.readFileSync(path.join(__dirname, 'FFX.html'), 'utf8'));
+  const at = html.indexOf('id="' + b.view + 'View"');
+  const main = html.slice(at, html.indexOf('</main>', at));
+  const plain = function (s) { return s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); };
+  for (const m of main.matchAll(/data-name="([^"]*)" data-price="([\d.]+)"/g)) {
+    if (plain(m[1]) === b.pack && Number(m[2]) > 0) return { product: { ff: 'FF Likes', uid: 'UID Topup', wm: 'Weekly/Monthly', wl: 'Weekly Lite', lu: 'Level Up Pass', in: 'Indonesia Server' }[b.view], pack: b.pack, price: Number(m[2]) };
+  }
+  return null;
+}
 
 function cleanUrl(u) {
   u = String(u == null ? '' : u).trim().slice(0, 300);
@@ -723,7 +743,7 @@ async function handleApi(req, res, pathname) {
     if (req.method === 'POST' && pathname === '/api/wallet') {
       const body = await readJson(req, 4096);
       const token = String(req.headers.authorization || '').replace(/^Bearer /, '');
-      try { return sendJson(res, 200, await require('./wallet').user(body.action, token, body)); }
+      try { return sendJson(res, 200, await require('./wallet').user(body.action, token, body, priceOf)); }
       catch (e) { return sendJson(res, 400, { error: e.message }); }
     }
 

@@ -539,7 +539,7 @@ function drawSite(){
         return '<div class="ed"><span class="s-q"><span class="s-ic">'+svgi(QICON[i],1)+'</span><b>'+esc(x.label)+'</b></span>'+pen('Edit '+QNAME[i],'q'+i)+'</div>';
      }).join('')+'</div>'+
      c.cats.map(function(k){return '<div class="s-sec"><i></i><h3>'+esc(k.title)+'</h3></div><div class="s-grid">'+k.items.map(function(it){return '<div class="ed"><div class="s-card" data-edit="cats"><div class="im"><img src="'+esc(it.img?'/uploads/'+it.img:logo)+'" alt=""'+(it.img?'':' style="object-fit:contain"')+'></div><div class="cl">'+esc(it.name)+'</div></div></div>'}).join('')+'</div>'}).join('')+
-      '<button type="button" class="btn block" data-edit="pay" style="margin-top:12px">💰 পেমেন্ট নম্বর ও টাকা অনুমোদন</button>'+
+      '<button type="button" class="btn block" data-edit="pay" style="margin-top:12px">💰 অর্ডার, টাকা অনুমোদন ও পেমেন্ট নম্বর</button>'+
       '<button type="button" class="btn block" data-edit="cats" style="margin-top:12px">+ ক্যাটাগরি যোগ / এডিট করুন</button>'+
       sec('sec1')+'<div class="s-grid">'+top.map(pc).join('')+'</div>'+
      sec('sec2')+'<div class="s-grid">'+uc.map(pc).join('')+'</div>'+
@@ -718,13 +718,13 @@ function editPay(){
     var M={bkash:'bKash',nagad:'Nagad',rocket:'Rocket',upay:'উপায়'};
     function run(body){return api('/api/admin/pay',body).then(draw).catch(function(x){toast(x.message,'bad');if(!box.querySelector('input'))box.textContent=x.message})}
     function draw(d){
-      box.innerHTML='<h4>অপেক্ষমাণ অনুরোধ ('+d.pending.length+')</h4>'+(d.pending.map(function(t){return '<div class="pk-row"><b>'+t.amount+'৳ · '+M[t.method]+'</b><div>'+esc(t.email)+'</div><div>TrxID: <b>'+esc(t.trx)+'</b></div><small>'+new Date(t.at).toLocaleString()+'</small><div class="btns"><button type="button" class="btn sm" data-a="approve" data-id="'+esc(t.id)+'">Approve</button><button type="button" class="btn sm danger" data-a="reject" data-id="'+esc(t.id)+'">Reject</button></div></div>'}).join('')||'<p>কোনো অনুরোধ নেই</p>')+
+      box.innerHTML='<h4>নতুন অর্ডার ('+d.orders.length+')</h4>'+(d.orders.map(function(o){return '<div class="pk-row"><b>'+esc(o.product)+' · '+esc(o.pack)+' · '+o.price+'৳</b><div>Player ID: <b>'+esc(o.player)+'</b></div><small>'+esc(o.email)+' · '+new Date(o.at).toLocaleString()+'</small><div class="btns"><button type="button" class="btn sm" data-a="done" data-id="'+esc(o.id)+'">Complete</button><button type="button" class="btn sm danger" data-a="cancel" data-id="'+esc(o.id)+'">Cancel + টাকা ফেরত</button></div></div>'}).join('')||'<p>কোনো অর্ডার নেই</p>')+'<h4 style="margin-top:18px">অপেক্ষমাণ অনুরোধ ('+d.pending.length+')</h4>'+(d.pending.map(function(t){return '<div class="pk-row"><b>'+t.amount+'৳ · '+M[t.method]+'</b><div>'+esc(t.email)+'</div><div>TrxID: <b>'+esc(t.trx)+'</b></div><small>'+new Date(t.at).toLocaleString()+'</small><div class="btns"><button type="button" class="btn sm" data-a="approve" data-id="'+esc(t.id)+'">Approve</button><button type="button" class="btn sm danger" data-a="reject" data-id="'+esc(t.id)+'">Reject</button></div></div>'}).join('')||'<p>কোনো অনুরোধ নেই</p>')+
       '<h4 style="margin-top:18px">পেমেন্ট নম্বর</h4>'+Object.keys(M).map(function(m){return '<label class="lb">'+M[m]+'</label><input class="inp" inputmode="tel" data-m="'+m+'" value="'+esc(d.numbers[m]||'')+'" placeholder="খালি রাখলে বন্ধ থাকবে">'}).join('')+
       '<button type="button" class="btn block" data-a="numbers" style="margin-top:12px">নম্বর Save</button>';
     }
     box.onclick=function(e){var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a;
       if(a==='numbers'){var n={};[].forEach.call(box.querySelectorAll('[data-m]'),function(i){n[i.dataset.m]=i.value});run({action:a,numbers:n}).then(function(){toast('সেভ হয়েছে','ok')})}
-      else if(confirm(a==='approve'?'টাকা পেয়েছেন, TrxID মিলিয়েছেন? Approve করবেন?':'বাতিল করবেন?')){el.disabled=true;run({action:a,id:el.dataset.id})}};
+      else if(confirm(a==='approve'?'টাকা পেয়েছেন, TrxID মিলিয়েছেন? Approve করবেন?':a==='done'?'ডায়মন্ড পাঠিয়েছেন? Complete করবেন?':'বাতিল করবেন?')){el.disabled=true;run({action:a,id:el.dataset.id})}};
     run({action:'list'});
   });
 }

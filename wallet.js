@@ -12,7 +12,7 @@ const ref = (p) => fb().database().ref('jt/' + p);
 const val = async (p) => (await ref(p).once('value')).val();
 const list = (o) => Object.keys(o || {}).map((id) => Object.assign({ id }, o[id])).sort((a, b) => b.at - a.at);
 
-async function user(action, token, body) {
+async function user(action, token, body, priceOf) {
   let u;
   try { u = await fb().auth().verifyIdToken(token); } catch (e) { if (!app) throw e; throw new Error('আবার লগ ইন করুন'); }
   const mine = async () => list((await ref('topups').orderByChild('uid').equalTo(u.uid).once('value')).val()).slice(0, 20);
@@ -27,6 +27,19 @@ async function user(action, token, body) {
     if (!claim.committed) throw new Error('এই ট্রানজেকশন আইডি আগে ব্যবহার হয়েছে');
     await ref('topups/' + id).set({ uid: u.uid, email: u.email || '', method, amount, trx, status: 'pending', at: Date.now() });
   }
+  const myOrders = async () => list((await ref('orders').orderByChild('uid').equalTo(u.uid).once('value')).val());
+  if (action === 'order') {
+    const player = String(body.player || '').trim();
+    if (!/^\d{6,15}$/.test(player)) throw new Error('সঠিক প্লেয়ার আইডি দিন');
+    // দাম সবসময় সার্ভার থেকে নেওয়া হয়, ব্রাউজার থেকে নয়
+    const item = priceOf(body);
+    if (!item) throw new Error('প্যাকেজটা পাওয়া যায়নি, পেজ রিফ্রেশ করুন');
+    const r = await ref('wallet/' + u.uid).transaction((b) => (b === null ? null : b >= item.price ? b - item.price : undefined));
+    if (!r.committed || r.snapshot.val() === null) throw new Error('ব্যালেন্স যথেষ্ট নেই, Add Money করুন');
+    const id = ref('orders').push().key;
+    try { await ref('orders/' + id).set({ uid: u.uid, email: u.email || '', product: item.product, pack: item.pack, price: item.price, player, status: 'pending', at: Date.now() }); }
+    catch (e) { await ref('wallet/' + u.uid).transaction((b) => (b || 0) + item.price); throw e; }
+  }
   // প্রতিটা ইউজারের আলাদা আইডি (Support PIN)
   let me = await val('users/' + u.uid);
   if (!me) {
@@ -34,7 +47,9 @@ async function user(action, token, body) {
     me = { pin: c.snapshot.val(), email: u.email || '', name: u.name || '', at: Date.now() };
     await ref('users/' + u.uid).set(me);
   }
-  return { pin: me.pin, balance: (await val('wallet/' + u.uid)) || 0, numbers: (await val('numbers')) || {}, history: await mine() };
+  const orders = await myOrders(), good = orders.filter((o) => o.status !== 'cancelled');
+  const sum = (a) => a.reduce((n, o) => n + o.price, 0);
+  return { orders: good.length, spent: sum(good), weekly: sum(good.filter((o) => Date.now() - o.at < 7 * 864e5)), orderList: orders.slice(0, 30), pin: me.pin, balance: (await val('wallet/' + u.uid)) || 0, numbers: (await val('numbers')) || {}, history: await mine() };
 }
 
 async function admin(body) {
@@ -52,7 +67,16 @@ async function admin(body) {
     if (!r.committed || r.snapshot.val() !== next) throw new Error('এটা আগেই যাচাই করা হয়েছে');
     if (next === 'approved') await ref('wallet/' + t.uid).transaction((b) => (b || 0) + t.amount);
   }
+  if (body.action === 'done' || body.action === 'cancel') {
+    const id = String(body.id || '').replace(/[^\w-]/g, ''), next = body.action === 'done' ? 'completed' : 'cancelled';
+    const o = id && (await val('orders/' + id));
+    if (!o) throw new Error('অর্ডারটা পাওয়া যায়নি');
+    const r = await ref('orders/' + id + '/status').transaction((s) => (s === null ? null : s === 'pending' ? next : undefined));
+    if (!r.committed || r.snapshot.val() !== next) throw new Error('এই অর্ডার আগেই শেষ করা হয়েছে');
+    if (next === 'cancelled') await ref('wallet/' + o.uid).transaction((b) => (b || 0) + o.price);
+  }
+  const waiting = list((await ref('orders').orderByChild('status').equalTo('pending').once('value')).val());
   const pending = (await ref('topups').orderByChild('status').equalTo('pending').once('value')).val();
-  return { numbers: (await val('numbers')) || {}, pending: list(pending) };
+  return { numbers: (await val('numbers')) || {}, pending: list(pending), orders: waiting };
 }
 module.exports = { user, admin };
