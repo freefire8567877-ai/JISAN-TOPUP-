@@ -19,14 +19,8 @@
   $('lgGoogle').onclick = function () { if (need()) run(auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())); };
   if (!cfg) return;
 
-  function guest() { return !auth || !auth.currentUser; }
-  function gate() { if (guest() && location.hash && location.hash !== '#login') location.hash = 'login'; }
-  window.addEventListener('click', function (e) {
-    if (!guest() || e.target.closest('#lgView') || /close/i.test(e.target.textContent.slice(0, 20))) return;
-    if (!e.target.closest('a,button,[data-open],[data-cx]')) return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    location.hash = 'login';
-  }, true);
+  var locked = ['#account', '#add-money', '#my-orders', '#my-codes', '#my-transaction'];
+  function gate() { if (auth && !auth.currentUser && locked.indexOf(location.hash) !== -1) location.replace('#login'); }
   function load(n, done) {
     var s = document.createElement('script'); s.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-' + n + '-compat.js';
     s.onload = done; s.onerror = function () { toast('লগইন লোড হয়নি, ইন্টারনেট দেখুন'); }; document.head.appendChild(s);
