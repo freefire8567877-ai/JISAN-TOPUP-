@@ -26,6 +26,7 @@ async function user(action, token, body, priceOf) {
     const claim = await ref('trx/' + trx).transaction((c) => (c === null ? id : undefined));
     if (!claim.committed) throw new Error('এই ট্রানজেকশন আইডি আগে ব্যবহার হয়েছে');
     await ref('topups/' + id).set({ uid: u.uid, email: u.email || '', method, amount, trx, status: 'pending', at: Date.now() });
+    await match(trx); // SMS আগেই এসে থাকলে সাথে সাথে যোগ হবে
   }
   const myOrders = async () => list((await ref('orders').orderByChild('uid').equalTo(u.uid).once('value')).val());
   if (action === 'order') {
@@ -79,4 +80,27 @@ async function admin(body) {
   const pending = (await ref('topups').orderByChild('status').equalTo('pending').once('value')).val();
   return { numbers: (await val('numbers')) || {}, pending: list(pending), orders: waiting };
 }
-module.exports = { user, admin };
+// শুধু অফিসিয়াল প্রেরকের "টাকা পেয়েছেন" SMS নেওয়া হয়
+const SENDERS = { bkash: 'bkash', nagad: 'nagad', '16216': 'rocket' };
+function parseSms(from, text) {
+  const method = SENDERS[String(from || '').trim().toLowerCase()], t = String(text || '');
+  if (!method || !/received/i.test(t)) return null;
+  const a = /(?:received\s+Tk\s*|Amount:\s*Tk\s*|^\s*Tk\s*)([\d,]+(?:\.\d+)?)/i.exec(t), x = /(?:TrxID|TxnID)\s*:?\s*([A-Z0-9]{6,20})/i.exec(t);
+  return a && x ? { method, amount: Number(a[1].replace(/,/g, '')), trx: x[1].toUpperCase() } : null;
+}
+async function match(trx) {
+  const s = await val('sms/' + trx), id = s && (await val('trx/' + trx));
+  const t = id && (await val('topups/' + id));
+  // মাধ্যম, টাকার পরিমাণ আর Transaction ID তিনটাই মিলতে হবে
+  if (t && t.status === 'pending' && t.method === s.method && t.amount === s.amount) {
+    try { await admin({ action: 'approve', id }); } catch (e) { console.log('auto approve:', e.message); }
+  }
+}
+async function sms(body) {
+  const p = parseSms(body.from, body.text);
+  if (!p) return { ok: false, ignored: true };
+  await ref('sms/' + p.trx).transaction((c) => (c === null ? { method: p.method, amount: p.amount, at: Date.now() } : undefined));
+  await match(p.trx);
+  return { ok: true };
+}
+module.exports = { user, admin, sms };

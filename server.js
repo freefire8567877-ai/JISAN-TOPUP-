@@ -740,6 +740,16 @@ function removeUpload(name) {
 
 async function handleApi(req, res, pathname) {
   try {
+    if (req.method === 'POST' && pathname === '/api/sms') {
+      const want = Buffer.from(process.env.SMS_SECRET || ''), got = Buffer.from(String(req.headers['x-sms-secret'] || ''));
+      if (want.length < 16 || want.length !== got.length || !require('crypto').timingSafeEqual(want, got)) return sendJson(res, 401, { error: 'unauthorized' });
+      const chunks = []; let size = 0;
+      for await (const c of req) { size += c.length; if (size > 4096) return sendJson(res, 413, { error: 'too large' }); chunks.push(c); }
+      const from = new URL(req.url, 'http://x').searchParams.get('from');
+      try { return sendJson(res, 200, await require('./wallet').sms({ from: from, text: Buffer.concat(chunks).toString('utf8') })); }
+      catch (e) { return sendJson(res, 400, { error: e.message }); }
+    }
+
     if (req.method === 'POST' && pathname === '/api/wallet') {
       const body = await readJson(req, 4096);
       const token = String(req.headers.authorization || '').replace(/^Bearer /, '');
