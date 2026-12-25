@@ -27,7 +27,14 @@ async function user(action, token, body) {
     if (!claim.committed) throw new Error('এই ট্রানজেকশন আইডি আগে ব্যবহার হয়েছে');
     await ref('topups/' + id).set({ uid: u.uid, email: u.email || '', method, amount, trx, status: 'pending', at: Date.now() });
   }
-  return { balance: (await val('wallet/' + u.uid)) || 0, numbers: (await val('numbers')) || {}, history: await mine() };
+  // প্রতিটা ইউজারের আলাদা আইডি (Support PIN)
+  let me = await val('users/' + u.uid);
+  if (!me) {
+    const c = await ref('counter').transaction((n) => (n || 10099) + 1);
+    me = { pin: c.snapshot.val(), email: u.email || '', name: u.name || '', at: Date.now() };
+    await ref('users/' + u.uid).set(me);
+  }
+  return { pin: me.pin, balance: (await val('wallet/' + u.uid)) || 0, numbers: (await val('numbers')) || {}, history: await mine() };
 }
 
 async function admin(body) {
