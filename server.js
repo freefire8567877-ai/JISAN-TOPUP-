@@ -34,7 +34,7 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon'
 };
 
-const BLOCKED_NAMES = new Set(['server.js', 'package.json', 'package-lock.json', 'admin.html']);
+const BLOCKED_NAMES = new Set(['server.js', 'wallet.js', 'package.json', 'package-lock.json', 'admin.html']);
 
 const DEFAULT_PACKAGES = [
   { label: '200 FF LIKE- প্রতিদিন ১ আইডিতে ১বার', name: '200 FF LIKE', price: 30 },
@@ -720,6 +720,13 @@ function removeUpload(name) {
 
 async function handleApi(req, res, pathname) {
   try {
+    if (req.method === 'POST' && pathname === '/api/wallet') {
+      const body = await readJson(req, 4096);
+      const token = String(req.headers.authorization || '').replace(/^Bearer /, '');
+      try { return sendJson(res, 200, await require('./wallet').user(body.action, token, body)); }
+      catch (e) { return sendJson(res, 400, { error: e.message }); }
+    }
+
     if (req.method === 'POST' && pathname === '/api/admin/login') {
       if (!ADMIN_PASSWORD) return sendJson(res, 503, { error: 'Render এ FFX-PASS সেট করা নেই। Environment এ FFX-PASS যোগ করে আবার Deploy করুন।' });
       const ip = clientIp(req);
@@ -798,6 +805,10 @@ async function handleApi(req, res, pathname) {
       imgSet(next, body.kind, fname);
       await commit(next, 'Update ' + kind.prefix, [{ name: fname, buf: buf }], old ? [old] : []);
       return sendJson(res, 200, currentView());
+    }
+
+    if (req.method === 'POST' && pathname === '/api/admin/pay') {
+      return sendJson(res, 200, await require('./wallet').admin(await readJson(req, 4096)));
     }
 
     if (req.method === 'POST' && pathname === '/api/admin/cats') {
