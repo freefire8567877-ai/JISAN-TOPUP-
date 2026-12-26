@@ -1,0 +1,75 @@
+(function () {
+  var css = document.createElement('style');
+  css.textContent = '.s-hd{padding-left:52px!important}#apBtn{position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:900;width:40px;height:44px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:28px;box-shadow:0 8px 20px rgba(37,99,235,.4)}' +
+    '#ap{position:fixed;inset:0;z-index:950;background:#eef2f8;color:#0f172a;display:none;flex-direction:column;font-size:14px}#ap.on{display:flex}.apH{display:flex;align-items:center;gap:12px;padding:12px;background:#fff;border-bottom:1px solid #e2e8f0;font-weight:800;font-size:18px}.apH button{border:1px solid #e2e8f0;background:#fff;border-radius:12px;width:42px;height:42px;font-size:22px;color:#0f172a}' +
+    '#apMain{flex:1;overflow:auto;padding:14px}#apSide{position:absolute;top:0;bottom:0;left:0;width:250px;background:#fff;overflow:auto;padding:14px;box-shadow:12px 0 40px rgba(15,23,42,.25);display:none}#apSide.on{display:block}#apSide h6{margin:18px 8px 6px;color:#94a3b8;letter-spacing:1px}#apSide a{display:flex;gap:12px;padding:12px;border-radius:12px;font-weight:700;color:#64748b;cursor:pointer}#apSide a.on{background:#dbeafe;color:#1d4ed8}' +
+    '.apC{background:#fff;border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:0 6px 18px rgba(15,23,42,.06)}.apG{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.apG .apC{margin:0}.apC small{color:#64748b;font-weight:700}.apC b.n{display:block;font-size:22px;margin-top:4px}.apT{width:100%;border-collapse:collapse;white-space:nowrap}.apT th{text-align:left;font-size:11px;color:#475569;background:#f8fafc}.apT td,.apT th{padding:11px 9px;border-bottom:1px solid #eef2f7}' +
+    '.apP{padding:4px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#eff6ff;color:#1d4ed8}.apb{border:0;border-radius:10px;padding:8px 12px;color:#fff;font-weight:700;background:#2563eb;margin:2px}.apb.g{background:#059669}.apb.r{background:#dc2626}.apb.o{background:#e2e8f0;color:#334155}.apI{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5e1;border-radius:12px;margin:5px 0;font-size:14px;background:#fff;color:#0f172a}';
+  document.head.appendChild(css);
+  var btn = document.createElement('button'); btn.id = 'apBtn'; btn.textContent = '⋮'; btn.hidden = true; document.body.appendChild(btn);
+  var ap = document.createElement('div'); ap.id = 'ap';
+  ap.innerHTML = '<div class="apH"><button type="button" data-menu>⋮</button><span id="apTitle"></span></div><div id="apMain"></div><div id="apSide"></div>';
+  document.body.appendChild(ap);
+  var main = ap.querySelector('#apMain'), side = ap.querySelector('#apSide'), D = null, page = 'Dashboard', filter = 'all', find = '';
+  var MENU = [['OVERVIEW', ['📊 Dashboard']], ['MANAGEMENT', ['👥 Users', '📦 Orders', '🗂 Categories']], ['FINANCE', ['⬇ Deposits', '👛 Wallet Manager', '💳 Payment Settings']], ['CONTENT', ['🏠 Home Page', '🖼 Banners', '🎁 Popup', '✨ Logo', '🏆 Leaderboard']], ['SYSTEM', ['🕘 Activity Logs', '🚪 Logout']]];
+  var EDIT = { 'Categories': 'cats', 'Payment Settings': 'pay', 'Banners': 'banners', 'Popup': 'pop', 'Logo': 'logo' };
+  function e(s) { return AP.esc(s); }
+  function when(t) { return new Date(t).toLocaleString('en-GB'); }
+  function menu() {
+    var pend = D ? D.topups.filter(function (t) { return t.status === 'pending'; }).length : 0, ord = D ? D.orders.filter(function (o) { return o.status === 'pending'; }).length : 0;
+    side.innerHTML = '<b style="font-size:18px;color:#1d4ed8">JISAN TOPUP</b><br><small>ADMIN PANEL</small>' + MENU.map(function (g) {
+      return '<h6>' + g[0] + '</h6>' + g[1].map(function (label) { var n = label.slice(label.indexOf(' ') + 1), c = n === 'Deposits' ? pend : n === 'Orders' ? ord : 0; return '<a data-page="' + n + '" class="' + (n === page ? 'on' : '') + '">' + label + (c ? ' <span class="apP" style="background:#ef4444;color:#fff;margin-left:auto">' + c + '</span>' : '') + '</a>'; }).join('');
+    }).join('');
+  }
+  function card(l, v) { return '<div class="apC"><small>' + l + '</small><b class="n">' + v + '</b></div>'; }
+  function table(head, rows) { return '<div class="apC" style="overflow:auto;padding:6px"><table class="apT"><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>' + (rows.join('') || '<tr><td colspan="' + head.length + '">কিছু নেই</td></tr>') + '</table></div>'; }
+  function tr(c) { return '<tr><td>' + c.join('</td><td>') + '</td></tr>'; }
+  function act(a, id, text, cls) { return '<button type="button" class="apb ' + (cls || '') + '" data-act="' + a + '" data-id="' + e(id) + '">' + text + '</button>'; }
+  function chips(list) { return '<div style="margin-bottom:10px">' + list.map(function (x) { return '<button type="button" class="apb ' + (filter === x ? '' : 'o') + '" data-f="' + x + '">' + x + '</button>'; }).join('') + '</div>'; }
+  function sum(a, k) { return a.reduce(function (n, x) { return n + x[k]; }, 0); }
+  function bars(items, key, color) {
+    var days = [], max = 1;
+    for (var i = 6; i >= 0; i--) { var d = new Date(Date.now() - i * 864e5).toDateString(), v = items.filter(function (x) { return new Date(x.at).toDateString() === d; }).reduce(function (n, x) { return n + (key ? x[key] : 1); }, 0); days.push([d.slice(0, 3), v]); max = Math.max(max, v); }
+    return '<div style="display:flex;align-items:flex-end;gap:6px;height:120px">' + days.map(function (x) { return '<div style="flex:1;text-align:center"><small>' + x[1] + '</small><div style="height:' + (x[1] / max * 80 + 3) + 'px;background:' + color + ';border-radius:6px"></div><small>' + x[0] + '</small></div>'; }).join('') + '</div>';
+  }
+  function draw() {
+    menu(); ap.querySelector('#apTitle').textContent = page;
+    if (!D) { main.textContent = 'লোড হচ্ছে...'; return; }
+    var U = D.users, T = D.topups, O = D.orders, ok = T.filter(function (t) { return t.status === 'approved'; }), sold = O.filter(function (o) { return o.status !== 'cancelled'; });
+    var st = function (s) { return '<span class="apP">' + s + '</span>'; }, h = '';
+    if (page === 'Dashboard') h = '<div class="apG">' + card('TOTAL USERS', U.length) + card('TOTAL ORDERS', O.length) + card('PENDING ORDERS', O.filter(function (o) { return o.status === 'pending'; }).length) + card('PENDING DEPOSITS', T.filter(function (t) { return t.status === 'pending'; }).length) + card('TOTAL DEPOSITS', '৳' + sum(ok, 'amount')) + card('TOTAL SALES', '৳' + sum(sold, 'price')) + '</div>' +
+      '<div class="apC"><b>Sales (৭ দিন)</b>' + bars(sold, 'price', '#2563eb') + '</div><div class="apC"><b>User Registrations</b>' + bars(U, null, '#10b981') + '</div>' +
+      '<div class="apC"><b>Quick Actions</b><br><button type="button" class="apb" data-page="Orders">Orders</button><button type="button" class="apb g" data-page="Deposits">Deposits</button><button type="button" class="apb o" data-page="Users">Users</button></div><b>Recent Orders</b>' + table(['PACKAGE', 'PRICE', 'STATUS'], O.slice(0, 6).map(function (o) { return tr([e(o.pack), '৳' + o.price, st(o.status)]); }));
+    else if (page === 'Users') h = '<div class="apC"><input class="apI" data-find placeholder="নাম / ইমেইল / PIN" value="' + e(find) + '"><span class="apP">' + U.length + ' Users</span></div>' + table(['USER', 'PIN', 'BALANCE', 'ORDERS', 'ACTION'], U.filter(function (u) { return (u.name + u.email + u.pin).toLowerCase().indexOf(find.toLowerCase()) !== -1; }).map(function (u) { return tr(['<b>' + e(u.name || '—') + '</b><br><small>' + e(u.email) + '</small>', u.pin, '৳' + u.balance, sold.filter(function (o) { return o.uid === u.uid; }).length, act(u.blocked ? 'unblock' : 'block', u.uid, u.blocked ? 'Unblock' : 'Block', u.blocked ? 'g' : 'r')]); }));
+    else if (page === 'Orders') h = chips(['all', 'pending', 'completed', 'cancelled']) + (O.filter(function (o) { return filter === 'all' || o.status === filter; }).map(function (o) { return '<div class="apC"><b>#' + (o.no || '') + ' · ' + e(o.product) + ' · ' + e(o.pack) + ' · ৳' + o.price + '</b><div>Player ID: <b>' + e(o.player) + '</b></div><small>' + e(o.email) + ' · ' + when(o.at) + '</small> ' + st(o.status) + (o.status === 'pending' ? '<input class="apI" data-why="' + e(o.id) + '" placeholder="বাতিল করলে কারণ লিখুন">' + act('done', o.id, 'Complete', 'g') + act('cancel', o.id, 'Cancel + টাকা ফেরত', 'r') : o.reason ? '<div>' + e(o.reason) + '</div>' : '') + '</div>'; }).join('') || '<div class="apC">কোনো অর্ডার নেই</div>');
+    else if (page === 'Deposits') h = chips(['all', 'pending', 'waiting', 'approved', 'rejected']) + table(['USER', 'AMOUNT', 'METHOD', 'TRXID', 'STATUS', 'ACTION'], T.filter(function (t) { return filter === 'all' || t.status === filter; }).map(function (t) { return tr([e(t.email), '৳' + t.amount, e(t.method), e(t.trx), st(t.status), t.status === 'pending' || t.status === 'waiting' ? act('approve', t.id, '✓', 'g') + act('reject', t.id, '✕', 'r') : '—']); }));
+    else if (page === 'Wallet Manager') h = '<div class="apG">' + card('TOTAL WALLET BALANCE', '৳' + sum(U, 'balance')) + card('TOTAL DEPOSITS', '৳' + sum(ok, 'amount')) + '</div><div class="apC"><b>Manual Wallet Adjustment</b><select class="apI" id="apU">' + U.map(function (u) { return '<option value="' + e(u.uid) + '">' + e(u.email) + ' — ৳' + u.balance + '</option>'; }).join('') + '</select><select class="apI" id="apType"><option value="credit">Credit (+)</option><option value="debit">Debit (−)</option></select><input class="apI" id="apAmt" type="number" placeholder="Amount"><input class="apI" id="apWhy" placeholder="কারণ (বাধ্যতামূলক)">' + act('adjust', '', 'Apply Adjustment') + '</div><b>Transaction History</b>' + table(['USER', 'AMOUNT', 'METHOD', 'STATUS'], T.map(function (t) { return tr([e(t.email), '৳' + t.amount, e(t.method), st(t.status)]); }));
+    else if (page === 'Leaderboard') h = table(['RANK', 'USER', 'TOTAL SPENT'], U.map(function (u) { return [u, sum(sold.filter(function (o) { return o.uid === u.uid; }), 'price')]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 100).map(function (x, i) { return tr(['#' + (i + 1), e(x[0].name || x[0].email), '৳' + x[1]]); }));
+    else h = table(['TYPE', 'MESSAGE', 'TIME'], D.logs.map(function (l) { return tr([st(e(l.type)), e(l.msg), when(l.at)]); }));
+    main.innerHTML = h;
+  }
+  function load() { return AP.api('/api/admin/pay', { action: 'dash' }).then(function (d) { D = d; draw(); }).catch(function (x) { main.textContent = x.message; }); }
+  function go(p) {
+    side.classList.remove('on');
+    if (p === 'Logout') { localStorage.removeItem('ffx_admin_token'); sessionStorage.removeItem('ffx_admin_token'); return location.reload(); }
+    if (p === 'Home Page' || EDIT[p]) { ap.classList.remove('on'); var el = EDIT[p] && document.querySelector('[data-edit="' + EDIT[p] + '"]'); if (el) el.click(); return; }
+    page = p; filter = 'all'; draw();
+  }
+  btn.onclick = function () { ap.classList.add('on'); side.classList.add('on'); draw(); load(); };
+  ap.onclick = function (ev) {
+    var t = ev.target.closest('[data-menu],[data-page],[data-f],[data-act]');
+    if (!t) { if (!ev.target.closest('#apSide')) side.classList.remove('on'); return; }
+    if (t.hasAttribute('data-menu')) return side.classList.toggle('on');
+    if (t.dataset.page) return go(t.dataset.page);
+    if (t.dataset.f) { filter = t.dataset.f; return draw(); }
+    var a = t.dataset.act, id = t.dataset.id, body = { action: a, id: id }, v = function (s) { var n = main.querySelector(s); return n ? n.value : ''; };
+    if (a === 'block' || a === 'unblock') body = { action: 'block', uid: id, blocked: a === 'block' };
+    if (a === 'adjust') body = { action: a, uid: v('#apU'), type: v('#apType'), amount: v('#apAmt'), reason: v('#apWhy') };
+    if (a === 'cancel') body.reason = v('[data-why="' + id + '"]');
+    if (!confirm('নিশ্চিত?')) return;
+    t.disabled = true;
+    AP.api('/api/admin/pay', body).then(function () { AP.toast('হয়ে গেছে', 'ok'); return load(); }).catch(function (x) { AP.toast(x.message, 'bad'); t.disabled = false; });
+  };
+  main.oninput = function (ev) { if (ev.target.hasAttribute('data-find')) { find = ev.target.value; draw(); var i = main.querySelector('[data-find]'); i.focus(); i.setSelectionRange(find.length, find.length); } };
+  setInterval(function () { btn.hidden = !(window.AP && AP.state.cfg) || ap.classList.contains('on') || !!document.querySelector('.sheet.show,.sheet.open'); }, 500);
+})();

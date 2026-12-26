@@ -45,6 +45,7 @@ async function user(action, token, body, priceOf) {
     await ref('topups/' + id).set({ uid: u.uid, email: u.email || '', method, amount, trx, status: method === 'upay' ? 'pending' : 'waiting', at: Date.now(), instant });
     await match(trx); // SMS আগেই এসে থাকলে সাথে সাথে যোগ হবে
   }
+  if (action && (await val('users/' + u.uid + '/blocked'))) throw new Error('আপনার অ্যাকাউন্ট বন্ধ আছে, সাপোর্টে যোগাযোগ করুন');
   const myOrders = async () => list((await ref('orders').orderByChild('uid').equalTo(u.uid).once('value')).val());
   if (action === 'order') {
     const player = String(body.player || '').trim();
@@ -64,6 +65,36 @@ async function user(action, token, body, priceOf) {
   const orders = await myOrders(), good = orders.filter((o) => o.status !== 'cancelled');
   const sum = (a) => a.reduce((n, o) => n + o.price, 0);
   return { orders: good.length, spent: sum(good), weekly: sum(good.filter((o) => Date.now() - o.at < 7 * 864e5)), orderList: orders.slice(0, 30), pin: me.pin, balance: (await val('wallet/' + u.uid)) || 0, numbers: (await val('numbers')) || {}, history: await mine() };
+}
+
+const log = (type, msg) => ref('logs').push ? ref('logs/' + ref('logs').push().key).set({ type, msg, at: Date.now() }) : null;
+async function panel(body) {
+  if (body.action === 'dash') {
+    const users = (await val('users')) || {}, bal = (await val('wallet')) || {};
+    return { users: Object.keys(users).map((uid) => Object.assign({ uid, balance: bal[uid] || 0 }, users[uid])).sort((a, b) => b.at - a.at),
+      topups: list(await val('topups')).slice(0, 300), orders: list(await val('orders')).slice(0, 300), logs: list(await val('logs')).slice(0, 100) };
+  }
+  if (body.action === 'adjust' || body.action === 'block') {
+    const uid = String(body.uid || '').replace(/[^\w-]/g, ''), me = uid && (await val('users/' + uid));
+    if (!me) throw new Error('ইউজার পাওয়া যায়নি');
+    if (body.action === 'block') { await ref('users/' + uid + '/blocked').set(!!body.blocked); await log('User', (body.blocked ? 'Blocked ' : 'Unblocked ') + me.email); }
+    else {
+      const amount = Math.floor(Number(body.amount)), reason = String(body.reason || '').trim().slice(0, 120), debit = body.type === 'debit';
+      if (!(amount > 0 && amount <= 100000) || !reason) throw new Error('সঠিক পরিমাণ আর কারণ দিন');
+      const r = await ref('wallet/' + uid).transaction((b) => (debit ? (b === null ? null : b >= amount ? b - amount : undefined) : (b || 0) + amount));
+      if (!r.committed || r.snapshot.val() === null) throw new Error('ব্যালেন্স যথেষ্ট নেই');
+      await log('Wallet', (debit ? 'Debit ৳' : 'Credit ৳') + amount + ' · ' + me.email + ' · ' + reason);
+    }
+    return { ok: true };
+  }
+  const result = await admin(body);
+  const names = { approve: ['Deposit', 'Deposit approved'], reject: ['Deposit', 'Deposit rejected'], done: ['Order', 'Order completed'], cancel: ['Order', 'Order cancelled'], numbers: ['Config', 'Payment settings updated'] };
+  const n = names[body.action];
+  if (n) {
+    const x = body.id ? (await val((n[0] === 'Order' ? 'orders/' : 'topups/') + String(body.id).replace(/[^\w-]/g, ''))) : null;
+    await log(n[0], n[1] + (x ? ' ৳' + (x.amount || x.price) + ' · ' + x.email : ''));
+  }
+  return result;
 }
 
 async function admin(body) {
@@ -141,4 +172,4 @@ async function sms(body) {
   await match(p.trx);
   return { ok: true };
 }
-module.exports = { user, admin, sms };
+module.exports = { user, admin: panel, sms };
