@@ -19,6 +19,7 @@ async function place(uid, email, item, player) {
   try { const no = (await ref('order_counter').transaction((n) => (n || 100000) + 1)).snapshot.val();
     await ref('orders/' + id).set({ no, uid, email, product: item.product, pack: item.pack, price: item.price, player, status: 'pending', at: Date.now() }); }
   catch (e) { await ref('wallet/' + uid).transaction((b) => (b || 0) + item.price); throw e; }
+  return id;
 }
 
 async function user(action, token, body, priceOf) {
@@ -123,7 +124,11 @@ async function admin(body) {
     if (!r.committed || r.snapshot.val() !== next) throw new Error('এটা আগেই যাচাই করা হয়েছে');
     if (next === 'approved') {
       await ref('wallet/' + t.uid).transaction((b) => (b || 0) + t.amount);
-      if (t.instant) await place(t.uid, t.email, t.instant.item, t.instant.player);
+      if (t.instant) {
+        const oid = await place(t.uid, t.email, t.instant.item, t.instant.player);
+        // অ্যাডমিন অর্ডার পেজ থেকে Confirm করলে অর্ডার সরাসরি Completed
+        if (body.complete) { await ref('orders/' + oid + '/status').set('completed'); await ref('orders/' + oid + '/updated').set(Date.now()); }
+      }
     }
   }
   if (body.action === 'done' || body.action === 'cancel') {

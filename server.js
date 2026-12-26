@@ -292,6 +292,7 @@ function loadLocal() {
       config.banners = b.length ? b : null;
     }
     if (/^\d{10,15}$/.test(j.wa || '')) config.wa = j.wa;
+    if (typeof j.notice === 'string') config.notice = j.notice;
     if (j.blinks && typeof j.blinks === 'object') config.blinks = j.blinks;
     if (Array.isArray(j.cats)) { try { config.cats = sanitizeCats(j.cats); } catch (e) {} }
     if (j.quick) config.quick = sanitizeQuick(j.quick);
@@ -584,7 +585,30 @@ function waClient(url) {
   [].forEach.call(help, function (h) { var a = link('help', '<span class="ti" style="background:#25d366;color:#fff;font-weight:800">W</span><span><b>WhatsApp HelpLine</b><p>চ্যাট করতে চাপুন</p></span>'); h.parentNode.insertBefore(a, h.nextSibling); });
 }
 
+// নতুন কার্ড ডিজাইন ও নোটিস বার
+const LOOK_CSS = '<style>.grid .card{background:#fff!important;border:1px solid #c3d4ef!important;border-radius:14px!important;overflow:hidden;box-shadow:0 5px 0 #92add9,0 12px 20px rgba(30,64,175,.10)!important}' +
+  '.grid .card .thumb{aspect-ratio:1/1;border-radius:0!important;margin:0!important}.grid .card p{color:#1e293b!important;text-transform:none!important;font-weight:600!important;font-size:13px!important;min-height:58px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px!important;margin:0!important;line-height:1.35}' +
+  '.sec h2,.sec h2 em{background:none!important;-webkit-text-fill-color:currentColor!important;color:#0f172a!important;font-style:normal;font-weight:800}.sec h2 em b{color:#1d4ed8;-webkit-text-fill-color:#1d4ed8}' +
+  '#ntc{display:flex;align-items:center;margin:0 0 12px;background:#fff;color:#1e293b;border:1px solid #dbe3f0;border-radius:12px;overflow:hidden;height:46px}#ntc .t{align-self:stretch;display:flex;align-items:center;gap:8px;padding:0 14px;background:#1250bd;color:#fff;font-weight:700}#ntc .t i{width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.3)}' +
+  '#ntc .m{flex:1;overflow:hidden;white-space:nowrap}#ntc .m span{display:inline-block;padding-left:100%;animation:ntc linear infinite}@keyframes ntc{to{transform:translateX(-100%)}}#ntc button{margin:0 6px;width:32px;height:32px;flex:none;border:0;border-radius:50%;background:#1250bd;color:#fff;font-size:18px}</style>';
+function lookClient(text) {
+  [].forEach.call(document.querySelectorAll('.sec h2 em'), function (em) {
+    var w = em.textContent.trim().split(/\s+/); if (w.length < 2) return;
+    var last = document.createElement('b'); last.textContent = w.pop(); em.textContent = w.join(' ') + ' '; em.appendChild(last);
+  });
+  var sl = document.querySelector('.slider') || (document.getElementById('track') || {}).parentNode;
+  if (!text || !sl) return;
+  var n = document.createElement('div'); n.id = 'ntc';
+  n.innerHTML = '<div class="t"><i></i>NOTICE</div><div class="m"><span></span></div><button type="button" aria-label="Close">×</button>';
+  var s = n.querySelector('span'); s.textContent = text; s.style.animationDuration = Math.max(10, text.length / 5) + 's';
+  n.querySelector('button').onclick = function () { n.remove(); };
+  sl.parentNode.insertBefore(n, sl);
+}
+const DEFAULT_NOTICE = 'JISAN TOPUP-এ আপনাকে স্বাগতম।';
+function noticeText() { return config.notice === undefined ? DEFAULT_NOTICE : config.notice; }
+
 function applySiteConfig(html) {
+  html = html.replace(/<\/head>/, function (m) { return LOOK_CSS + m; }).replace(/<\/body>(?![\s\S]*<\/body>)/, function (m) { return '<script>(' + lookClient.toString() + ')(' + JSON.stringify(noticeText()).replace(/</g, '\\u003c') + ');</script>' + m; });
   if (config.wa) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, function (m) { return '<script>(' + waClient.toString() + ')("https://wa.me/' + config.wa + '");</script>' + m; });
   html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, function (m) { return linkScript() + m; });
   const inj = [];
@@ -741,6 +765,7 @@ function currentView() {
   return {
     cats: config.cats || DEFAULT_CATS,
     blinks: config.blinks || {},
+    notice: noticeText(),
     wa: config.wa || '',
     images: images,
     products: PRODUCTS.map(function (p) {
@@ -878,6 +903,12 @@ async function handleApi(req, res, pathname) {
 
     if (req.method === 'POST' && pathname === '/api/admin/pay') {
       return sendJson(res, 200, await require('./wallet').admin(await readJson(req, 4096)));
+    }
+
+    if (req.method === 'POST' && pathname === '/api/admin/notice') {
+      const text = String((await readJson(req, 4096)).text || '').trim().slice(0, 300);
+      await commit(Object.assign({}, config, { notice: text }), 'Update notice', [], []);
+      return sendJson(res, 200, currentView());
     }
 
     if (req.method === 'POST' && pathname === '/api/admin/support') {

@@ -13,7 +13,7 @@
   var main = ap.querySelector('#apMain'), side = ap.querySelector('#apSide'), D = null, page = 'Dashboard', filter = 'all', find = '';
   var MENU = [['প্রধান', [['Dashboard', 'ড্যাশবোর্ড', 'M3 12l9-9 9 9M5 10v11h14V10'], ['Orders', 'অর্ডার', 'M4 8h16v12H4zM8 8V5h8v3'], ['Deposits', 'টাকা জমার অনুরোধ', 'M12 4v12M6 12l6 6 6-6']]],
     ['ইউজার ও টাকা', [['Users', 'ইউজার', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-6 15-6 16 0'], ['Wallet Manager', 'ওয়ালেট', 'M3 6h18v13H3zM16 12h3'], ['Leaderboard', 'সেরা ক্রেতা', 'M5 21V11h4v10M10 21V4h4v17M15 21v-7h4v7']]],
-    ['দোকান সাজানো', [['Home Page', 'প্রোডাক্ট ও হোম পেজ', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'], ['Categories', 'ক্যাটাগরি', 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5'], ['Banners', 'স্লাইড ব্যানার', 'M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5'], ['Popup', 'পপআপ', 'M5 4h14v16H5zM8 16h8'], ['Logo', 'লোগো', 'M12 3l3 6 6 1-4.500 4 1 7-5.500-3-5.500 3 1-7L3 10l6-1z']]],
+    ['দোকান সাজানো', [['Home Page', 'প্রোডাক্ট ও হোম পেজ', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'], ['Categories', 'ক্যাটাগরি', 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5'], ['Banners', 'স্লাইড ব্যানার', 'M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5'], ['Notice', 'নোটিস', 'M4 9v6h4l8 5V4L8 9zM19 9v6'], ['Popup', 'পপআপ', 'M5 4h14v16H5zM8 16h8'], ['Logo', 'লোগো', 'M12 3l3 6 6 1-4.500 4 1 7-5.500-3-5.500 3 1-7L3 10l6-1z']]],
     ['সেটিংস', [['Payment Settings', 'পেমেন্ট সেটিংস', 'M3 6h18v12H3zM3 10h18'], ['Support', 'সাপোর্ট ও WhatsApp', 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4zM17 14h3v5h-3z'], ['Activity Logs', 'কাজের তালিকা', 'M12 7v5l3 2M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9z'], ['Logout', 'লগ আউট', 'M9 4H5v16h4M14 8l4 4-4 4M18 12H9']]]];
   var TITLE = {}; MENU.forEach(function (g) { g[1].forEach(function (x) { TITLE[x[0]] = x[1]; }); });
   var fromMenu = false, armed = false, opened = false;
@@ -21,7 +21,7 @@
   function e(s) { return AP.esc(s); }
   function when(t) { return new Date(t).toLocaleString('en-GB'); }
   function menu() {
-    var pend = D ? D.topups.filter(function (t) { return t.status === 'pending'; }).length : 0, ord = D ? D.orders.filter(function (o) { return o.status === 'pending'; }).length : 0;
+    var pend = D ? D.topups.filter(function (t) { return t.status === 'pending' && !t.instant; }).length : 0, ord = D ? D.orders.filter(function (o) { return o.status === 'pending'; }).length + D.topups.filter(function (t) { return t.status === 'pending' && t.instant; }).length : 0;
     side.innerHTML = '<b style="font-size:18px;color:#1d4ed8">JISAN TOPUP</b><br><small>ADMIN PANEL</small>' + MENU.map(function (g) {
       return '<h6>' + g[0] + '</h6>' + g[1].map(function (x) { var n = x[0], c = n === 'Deposits' ? pend : n === 'Orders' ? ord : 0;
         return '<a data-page="' + n + '" class="' + (n === page ? 'on' : '') + '"><svg viewBox="0 0 24 24" style="width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2"><path d="' + x[2] + '"/></svg>' + x[1] + (c ? ' <span class="apP" style="background:#ef4444;color:#fff;margin-left:auto">' + c + '</span>' : '') + '</a>'; }).join('');
@@ -40,7 +40,7 @@
   }
   function draw() {
     menu(); ap.querySelector('#apTitle').textContent = TITLE[page]; ap.querySelector('[data-back]').hidden = page === 'Dashboard';
-    if (!D && page !== 'Support') { main.textContent = 'লোড হচ্ছে...'; return; }
+    if (!D && page !== 'Support' && page !== 'Notice') { main.textContent = 'লোড হচ্ছে...'; return; }
     D = D || { users: [], topups: [], orders: [], logs: [] };
     var U = D.users, T = D.topups, O = D.orders, ok = T.filter(function (t) { return t.status === 'approved'; }), sold = O.filter(function (o) { return o.status !== 'cancelled'; });
     var st = function (s) { return '<span class="apP">' + s + '</span>'; }, h = '';
@@ -48,10 +48,16 @@
       '<div class="apC"><b>Sales (৭ দিন)</b>' + bars(sold, 'price', '#2563eb') + '</div><div class="apC"><b>User Registrations</b>' + bars(U, null, '#10b981') + '</div>' +
       '<div class="apC"><b>Quick Actions</b><br><button type="button" class="apb" data-page="Orders">Orders</button><button type="button" class="apb g" data-page="Deposits">Deposits</button><button type="button" class="apb o" data-page="Users">Users</button></div><b>Recent Orders</b>' + table(['PACKAGE', 'PRICE', 'STATUS'], O.slice(0, 6).map(function (o) { return tr([e(o.pack), '৳' + o.price, st(o.status)]); }));
     else if (page === 'Users') h = '<div class="apC"><input class="apI" data-find placeholder="নাম / ইমেইল / PIN" value="' + e(find) + '"><span class="apP">' + U.length + ' Users</span></div>' + table(['USER', 'PIN', 'BALANCE', 'ORDERS', 'ACTION'], U.filter(function (u) { return (u.name + u.email + u.pin).toLowerCase().indexOf(find.toLowerCase()) !== -1; }).map(function (u) { return tr(['<b>' + e(u.name || '—') + '</b><br><small>' + e(u.email) + '</small>', u.pin, '৳' + u.balance, sold.filter(function (o) { return o.uid === u.uid; }).length, act(u.blocked ? 'unblock' : 'block', u.uid, u.blocked ? 'Unblock' : 'Block', u.blocked ? 'g' : 'r')]); }));
-    else if (page === 'Orders') h = chips(['all', 'pending', 'completed', 'cancelled']) + (O.filter(function (o) { return filter === 'all' || o.status === filter; }).map(function (o) { return '<div class="apC"><b>#' + (o.no || '') + ' · ' + e(o.product) + ' · ' + e(o.pack) + ' · ৳' + o.price + '</b><div>Player ID: <b>' + e(o.player) + '</b></div><small>' + e(o.email) + ' · ' + when(o.at) + '</small> ' + st(o.status) + (o.status === 'pending' ? '<input class="apI" data-why="' + e(o.id) + '" placeholder="বাতিল করলে কারণ লিখুন">' + act('done', o.id, 'Complete', 'g') + act('cancel', o.id, 'Cancel + টাকা ফেরত', 'r') : o.reason ? '<div>' + e(o.reason) + '</div>' : '') + '</div>'; }).join('') || '<div class="apC">কোনো অর্ডার নেই</div>');
-    else if (page === 'Deposits') h = chips(['all', 'pending', 'waiting', 'approved', 'rejected']) + table(['USER', 'AMOUNT', 'METHOD', 'TRXID', 'STATUS', 'ACTION'], T.filter(function (t) { return filter === 'all' || t.status === filter; }).map(function (t) { return tr([e(t.email), '৳' + t.amount, e(t.method), e(t.trx), st(t.status), t.status === 'pending' || t.status === 'waiting' ? act('approve', t.id, '✓', 'g') + act('reject', t.id, '✕', 'r') : '—']); }));
+    else if (page === 'Orders') {
+      var inst = function (s) { return T.filter(function (t) { return t.instant && t.status === s; }); };
+      var icard = function (t) { var i = t.instant; return '<div class="apC" style="border:2px solid #f59e0b"><span class="apP" style="background:#fef3c7;color:#b45309">Instant Pay</span><br><b>' + e(i.item.product) + ' · ' + e(i.item.pack) + ' · ৳' + t.amount + '</b><div>Player ID: <b>' + e(i.player) + '</b></div><div>' + e(t.method) + ' TrxID: <b>' + e(t.trx) + '</b></div><small>' + e(t.email) + ' · ' + when(t.at) + '</small><div style="color:#b91c1c">পেমেন্ট অ্যাপে টাকা ও TrxID মিলিয়ে নিন</div>' + act('confirm', t.id, 'ডায়মন্ড দিয়েছি · Order Complete', 'g') + act('reject', t.id, 'বাতিল', 'r') + '</div>'; };
+      var extra = filter === 'all' || filter === 'pending' ? inst('pending') : filter === 'SMS আসেনি' ? inst('waiting') : [];
+      h = chips(['all', 'pending', 'completed', 'cancelled', 'SMS আসেনি']) + (inst('waiting').length ? '<div style="margin-bottom:8px">SMS আসেনি: ' + inst('waiting').length + 'টা Instant অর্ডার</div>' : '') + extra.map(icard).join('') + (O.filter(function (o) { return filter === 'all' || o.status === filter; }).map(function (o) { return '<div class="apC"><b>#' + (o.no || '') + ' · ' + e(o.product) + ' · ' + e(o.pack) + ' · ৳' + o.price + '</b><div>Player ID: <b>' + e(o.player) + '</b></div><small>' + e(o.email) + ' · ' + when(o.at) + '</small> ' + st(o.status) + (o.status === 'pending' ? '<input class="apI" data-why="' + e(o.id) + '" placeholder="বাতিল করলে কারণ লিখুন">' + act('done', o.id, 'Complete', 'g') + act('cancel', o.id, 'Cancel + টাকা ফেরত', 'r') : o.reason ? '<div>' + e(o.reason) + '</div>' : '') + '</div>'; }).join('') || (extra.length ? '' : '<div class="apC">কোনো অর্ডার নেই</div>'));
+    }
+    else if (page === 'Deposits') h = chips(['all', 'pending', 'waiting', 'approved', 'rejected']) + table(['USER', 'AMOUNT', 'METHOD', 'TRXID', 'STATUS', 'ACTION'], T.filter(function (t) { return !(t.instant && (t.status === 'pending' || t.status === 'waiting')) && (filter === 'all' ? t.status !== 'waiting' : t.status === filter); }).map(function (t) { return tr([e(t.email), '৳' + t.amount, e(t.method), e(t.trx), st(t.status), t.status === 'pending' || t.status === 'waiting' ? act('approve', t.id, '✓', 'g') + act('reject', t.id, '✕', 'r') : '—']); }));
     else if (page === 'Wallet Manager') h = '<div class="apG">' + card('TOTAL WALLET BALANCE', '৳' + sum(U, 'balance')) + card('TOTAL DEPOSITS', '৳' + sum(ok, 'amount')) + '</div><div class="apC"><b>Manual Wallet Adjustment</b><select class="apI" id="apU">' + U.map(function (u) { return '<option value="' + e(u.uid) + '">' + e(u.email) + ' — ৳' + u.balance + '</option>'; }).join('') + '</select><select class="apI" id="apType"><option value="credit">Credit (+)</option><option value="debit">Debit (−)</option></select><input class="apI" id="apAmt" type="number" placeholder="Amount"><input class="apI" id="apWhy" placeholder="কারণ (বাধ্যতামূলক)">' + act('adjust', '', 'Apply Adjustment') + '</div><b>Transaction History</b>' + table(['USER', 'AMOUNT', 'METHOD', 'STATUS'], T.map(function (t) { return tr([e(t.email), '৳' + t.amount, e(t.method), st(t.status)]); }));
     else if (page === 'Leaderboard') h = table(['RANK', 'USER', 'TOTAL SPENT'], U.map(function (u) { return [u, sum(sold.filter(function (o) { return o.uid === u.uid; }), 'price')]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 100).map(function (x, i) { return tr(['#' + (i + 1), e(x[0].name || x[0].email), '৳' + x[1]]); }));
+    else if (page === 'Notice') h = '<div class="apC"><b>হোম পেজের নোটিস</b><textarea class="apI" id="apNt" rows="4" maxlength="300">' + e(AP.state.cfg.notice) + '</textarea><button type="button" class="apb g" data-nt>Save</button><br><small>খালি রেখে Save করলে নোটিস বার বন্ধ হবে</small></div>';
     else if (page === 'Support') h = '<div class="apC"><b>WhatsApp নম্বর</b><input class="apI" id="apWa" inputmode="tel" placeholder="01XXXXXXXXX" value="' + e(AP.state.cfg.wa || '') + '"><button type="button" class="apb g" data-wa>Save</button><br><small>খালি রেখে Save করলে সাইট থেকে সরে যাবে</small></div><div class="apC"><b>Telegram ও YouTube লিংক</b><br><button type="button" class="apb" data-links="0">Telegram</button><button type="button" class="apb" data-links="1">Join Group</button><button type="button" class="apb" data-links="2">YouTube</button></div>';
     else h = table(['TYPE', 'MESSAGE', 'TIME'], D.logs.map(function (l) { return tr([st(e(l.type)), e(l.msg), when(l.at)]); }));
     main.innerHTML = h;
@@ -75,11 +81,12 @@
   addEventListener('popstate', function () { armed = false; back(); });
   btn.onclick = function () { ap.classList.add('on'); side.classList.add('on'); draw(); load(); };
   ap.onclick = function (ev) {
-    var t = ev.target.closest('[data-menu],[data-back],[data-close],[data-page],[data-f],[data-act],[data-wa],[data-links]');
+    var t = ev.target.closest('[data-menu],[data-back],[data-close],[data-page],[data-f],[data-act],[data-wa],[data-nt],[data-links]');
     if (!t) { if (!ev.target.closest('#apSide')) side.classList.remove('on'); return; }
     if (t.hasAttribute('data-menu')) return side.classList.toggle('on');
     if (t.hasAttribute('data-back')) { side.classList.remove('on'); return back(); }
     if (t.hasAttribute('data-close')) { side.classList.remove('on'); return ap.classList.remove('on'); }
+    if (t.hasAttribute('data-nt')) return void AP.api('/api/admin/notice', { text: main.querySelector('#apNt').value }).then(function (c) { AP.state.cfg = c; draw(); AP.toast('সেভ হয়েছে', 'ok'); }).catch(function (x) { AP.toast(x.message, 'bad'); });
     if (t.hasAttribute('data-links')) return openEditor('[data-edit="q' + t.dataset.links + '"]');
     if (t.hasAttribute('data-wa')) return void AP.api('/api/admin/support', { whatsapp: main.querySelector('#apWa').value }).then(function (c) { AP.state.cfg = c; draw(); AP.toast('সেভ হয়েছে', 'ok'); }).catch(function (x) { AP.toast(x.message, 'bad'); });
     if (t.dataset.page) return go(t.dataset.page);
@@ -87,6 +94,7 @@
     var a = t.dataset.act, id = t.dataset.id, body = { action: a, id: id }, v = function (s) { var n = main.querySelector(s); return n ? n.value : ''; };
     if (a === 'block' || a === 'unblock') body = { action: 'block', uid: id, blocked: a === 'block' };
     if (a === 'adjust') body = { action: a, uid: v('#apU'), type: v('#apType'), amount: v('#apAmt'), reason: v('#apWhy') };
+    if (a === 'confirm') body = { action: 'approve', id: id, complete: true };
     if (a === 'cancel') body.reason = v('[data-why="' + id + '"]');
     if (!confirm('নিশ্চিত?')) return;
     t.disabled = true;
