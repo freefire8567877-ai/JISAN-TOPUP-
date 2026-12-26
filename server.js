@@ -291,6 +291,7 @@ function loadLocal() {
       const b = sanitizeBanners(j.banners).filter(function (e) { return !isUploaded(e) || fs.existsSync(path.join(UPLOAD_DIR, e)); });
       config.banners = b.length ? b : null;
     }
+    if (/^\d{10,15}$/.test(j.wa || '')) config.wa = j.wa;
     if (j.blinks && typeof j.blinks === 'object') config.blinks = j.blinks;
     if (Array.isArray(j.cats)) { try { config.cats = sanitizeCats(j.cats); } catch (e) {} }
     if (j.quick) config.quick = sanitizeQuick(j.quick);
@@ -575,7 +576,16 @@ function linkScript() {
   return '<script>(' + linkClient.toString() + ')(' + JSON.stringify(map).replace(/</g, '\\u003c') + ');</script>';
 }
 
+function waClient(url) {
+  function link(cls, inner) { var a = document.createElement('a'); a.className = cls; a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = inner; return a; }
+  var menu = document.querySelector('#fab .menu');
+  if (menu) menu.insertBefore(link('', 'WhatsApp<span style="background:#25d366"></span>'), menu.firstChild);
+  var help = document.querySelectorAll('a.help');
+  [].forEach.call(help, function (h) { var a = link('help', '<span class="ti" style="background:#25d366;color:#fff;font-weight:800">W</span><span><b>WhatsApp HelpLine</b><p>চ্যাট করতে চাপুন</p></span>'); h.parentNode.insertBefore(a, h.nextSibling); });
+}
+
 function applySiteConfig(html) {
+  if (config.wa) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, function (m) { return '<script>(' + waClient.toString() + ')("https://wa.me/' + config.wa + '");</script>' + m; });
   html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, function (m) { return linkScript() + m; });
   const inj = [];
 
@@ -731,6 +741,7 @@ function currentView() {
   return {
     cats: config.cats || DEFAULT_CATS,
     blinks: config.blinks || {},
+    wa: config.wa || '',
     images: images,
     products: PRODUCTS.map(function (p) {
       const c = P[p.key] || {}, d = defs[p.key] || { name: '', title: '', pill: '', packages: [], rules: [] };
@@ -867,6 +878,14 @@ async function handleApi(req, res, pathname) {
 
     if (req.method === 'POST' && pathname === '/api/admin/pay') {
       return sendJson(res, 200, await require('./wallet').admin(await readJson(req, 4096)));
+    }
+
+    if (req.method === 'POST' && pathname === '/api/admin/support') {
+      let wa = String((await readJson(req, 4096)).whatsapp || '').replace(/\D/g, '');
+      if (/^01\d{9}$/.test(wa)) wa = '88' + wa;
+      if (wa && !/^\d{10,15}$/.test(wa)) throw new Error('সঠিক WhatsApp নম্বর দিন');
+      await commit(Object.assign({}, config, { wa: wa }), 'Update WhatsApp number', [], []);
+      return sendJson(res, 200, currentView());
     }
 
     if (req.method === 'POST' && pathname === '/api/admin/blink') {
