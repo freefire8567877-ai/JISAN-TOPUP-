@@ -36,8 +36,20 @@
     var v = document.getElementById('orView'), box = v.querySelector(':scope>.or-root');
     if (!box) { box = document.createElement('div'); box.className = 'or-root'; v.appendChild(box); }
     [].forEach.call(v.children, function (c) { if (c !== box) c.style.display = 'none'; });
-    box.innerHTML = '<h2>My Orders</h2>' + (d.orderList.map(function (o) {
-      return '<div style="background:#fff;color:#0f172a;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 6px 18px rgba(15,23,42,.07)"><div style="display:flex;justify-content:space-between"><b>' + esc(o.product) + '</b><b style="color:' + S[o.status][1] + '">' + S[o.status][0] + '</b></div><div>Package: ' + esc(o.pack) + '</div><div>Total Price: ৳' + o.price + '</div><div>Player ID: ' + esc(o.player) + '</div><small>' + new Date(o.at).toLocaleString() + '</small></div>';
+    var ic = function (p, c) { return '<svg viewBox="0 0 24 24" style="width:20px;height:20px;flex:none;fill:none;stroke:' + (c || '#64748b') + ';stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="' + p + '"/></svg>'; };
+    var CUBE = 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9', CAL = 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5', REF = 'M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5';
+    var chip = function (p, c, bg) { return '<span style="width:44px;height:44px;border-radius:13px;border:1px solid #e2e8f0;background:' + (bg || '#fff') + ';display:flex;align-items:center;justify-content:center;flex:none">' + ic(p, c) + '</span>'; };
+    var when = function (icon, title, t) { var x = new Date(t), z = function (n) { return ('0' + n).slice(-2); };
+      return '<div style="display:flex;gap:10px;align-items:center">' + chip(icon, '#1d4ed8') + '<div><small>' + title + '</small><div style="font-size:14px;font-weight:600">' + z(x.getDate()) + '-' + z(x.getMonth() + 1) + '-' + x.getFullYear() + '</div><small style="color:#64748b">' + x.toLocaleTimeString('en-US') + '</small></div></div>'; };
+    var row = function (p, k, val) { return '<div style="display:flex;gap:12px;align-items:center;padding:8px 0">' + ic(p) + '<span style="color:#64748b;flex:1">' + k + '</span><b style="text-align:right">' + val + '</b></div>'; };
+    var P = { pending: ['Pending', '#b45309', '#fef3c7'], completed: ['✓ Completed', '#15803d', '#dcfce7'], cancelled: ['✕ Cancelled', '#b91c1c', '#fee2e2'] };
+    box.innerHTML = '<h2 style="margin:8px 0 16px">☰ &nbsp;My Orders</h2>' + (d.orderList.map(function (o) {
+      var st = P[o.status];
+      return '<div style="background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:22px;padding:18px;margin-bottom:16px;box-shadow:0 8px 22px rgba(15,23,42,.07)">' +
+        '<div style="display:flex;gap:10px;align-items:center">' + chip(CUBE, '#db2777', '#fdf2f8') + '<b style="flex:1;font-size:17px">Order #' + (o.no || '—') + '</b><span style="padding:7px 12px;border-radius:99px;font-size:13px;font-weight:700;color:' + st[1] + ';background:' + st[2] + '">' + st[0] + '</span></div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 0;border-bottom:1px solid #e2e8f0;margin-bottom:6px">' + when(CAL, 'Order Date', o.at) + when(REF, 'Updated', o.updated || o.at) + '</div>' +
+        row(CUBE, 'Package', esc(o.pack)) + row('M3 6h18v12H3zM3 10h18', 'Total Price', '৳' + Number(o.price).toFixed(2)) + row('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-5 15-5 16 0', 'Player ID', esc(o.player)) +
+        (o.status === 'cancelled' ? '<div style="margin-top:10px;padding:12px;border-radius:12px;background:#fef2f2;color:#991b1b"><b>বাতিলের কারণ:</b> ' + esc(o.reason || 'উল্লেখ করা হয়নি') + '<br><small>টাকা ওয়ালেটে ফেরত দেওয়া হয়েছে</small></div>' : '') + '</div>';
     }).join('') || '<p>এখনো কোনো অর্ডার নেই</p>');
   }
   function refresh() { if (user && location.hash === '#my-orders') api({}).then(show).catch(function (x) { alert(x.message); }); }

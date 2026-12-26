@@ -16,7 +16,8 @@ async function place(uid, email, item, player) {
   const r = await ref('wallet/' + uid).transaction((b) => (b === null ? null : b >= item.price ? b - item.price : undefined));
   if (!r.committed || r.snapshot.val() === null) throw new Error('ব্যালেন্স যথেষ্ট নেই, Add Money করুন');
   const id = ref('orders').push().key;
-  try { await ref('orders/' + id).set({ uid, email, product: item.product, pack: item.pack, price: item.price, player, status: 'pending', at: Date.now() }); }
+  try { const no = (await ref('order_counter').transaction((n) => (n || 100000) + 1)).snapshot.val();
+    await ref('orders/' + id).set({ no, uid, email, product: item.product, pack: item.pack, price: item.price, player, status: 'pending', at: Date.now() }); }
   catch (e) { await ref('wallet/' + uid).transaction((b) => (b || 0) + item.price); throw e; }
 }
 
@@ -35,12 +36,13 @@ async function user(action, token, body, priceOf) {
     }
     if (!(amount >= (instant ? 1 : 10) && amount <= 100000)) throw new Error('টাকার পরিমাণ ১০ থেকে ১,০০,০০০ দিন');
     if (METHODS.indexOf(method) === -1) throw new Error('পেমেন্ট মাধ্যম বাছাই করুন');
+    if ((await val('numbers/off_' + method)) === true) throw new Error('এই পেমেন্ট মাধ্যম এখন বন্ধ আছে');
     if (!/^[A-Z0-9]{6,20}$/.test(trx)) throw new Error('সঠিক ট্রানজেকশন আইডি দিন');
-    if ((await mine()).filter((t) => t.status === 'pending').length >= 3) throw new Error('আগের অনুরোধগুলো যাচাই হওয়া পর্যন্ত অপেক্ষা করুন');
+    if ((await mine()).filter((t) => t.status === 'pending' || (t.status === 'waiting' && Date.now() - t.at < 864e5)).length >= 5) throw new Error('আগের অনুরোধগুলো যাচাই হওয়া পর্যন্ত অপেক্ষা করুন');
     const id = ref('topups').push().key;
     const claim = await ref('trx/' + trx).transaction((c) => (c === null ? id : undefined));
     if (!claim.committed) throw new Error('এই ট্রানজেকশন আইডি আগে ব্যবহার হয়েছে');
-    await ref('topups/' + id).set({ uid: u.uid, email: u.email || '', method, amount, trx, status: 'pending', at: Date.now(), instant });
+    await ref('topups/' + id).set({ uid: u.uid, email: u.email || '', method, amount, trx, status: method === 'upay' ? 'pending' : 'waiting', at: Date.now(), instant });
     await match(trx); // SMS আগেই এসে থাকলে সাথে সাথে যোগ হবে
   }
   const myOrders = async () => list((await ref('orders').orderByChild('uid').equalTo(u.uid).once('value')).val());
@@ -70,14 +72,23 @@ async function admin(body) {
     METHODS.forEach((m) => { n[m] = String((body.numbers || {})[m] || '').replace(/[^0-9+]/g, '').slice(0, 15); });
     const v = String((body.numbers || {}).video || '').trim();
     n.video = /^https:\/\/[^\s"'<>]+$/.test(v) ? v.slice(0, 300) : '';
+    METHODS.forEach((m) => { n['off_' + m] = !!(body.numbers || {})['off_' + m]; });
     await ref('numbers').set(n);
+  }
+  // SMS না এলে অ্যাডমিন নিজে TrxID লিখে অনুরোধটা খুঁজতে পারে
+  let found = null;
+  if (body.action === 'find') {
+    const trx = String(body.trx || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const id = trx && (await val('trx/' + trx)), t = id && (await val('topups/' + id));
+    if (!t || (t.status !== 'waiting' && t.status !== 'pending')) throw new Error('এই Transaction ID-র কোনো অপেক্ষমাণ অনুরোধ নেই');
+    found = Object.assign({ id }, t);
   }
   if (body.action === 'approve' || body.action === 'reject') {
     const id = String(body.id || '').replace(/[^\w-]/g, ''), next = body.action === 'approve' ? 'approved' : 'rejected';
     const t = id && (await val('topups/' + id));
     if (!t) throw new Error('অনুরোধটা পাওয়া যায়নি');
     // একই অনুরোধ দুইবার Approve হওয়া আটকায়
-    const r = await ref('topups/' + id + '/status').transaction((s) => (s === null ? null : s === 'pending' ? next : undefined));
+    const r = await ref('topups/' + id + '/status').transaction((s) => (s === null ? null : s === 'pending' || s === 'waiting' ? next : undefined));
     if (!r.committed || r.snapshot.val() !== next) throw new Error('এটা আগেই যাচাই করা হয়েছে');
     if (next === 'approved') {
       await ref('wallet/' + t.uid).transaction((b) => (b || 0) + t.amount);
@@ -90,11 +101,13 @@ async function admin(body) {
     if (!o) throw new Error('অর্ডারটা পাওয়া যায়নি');
     const r = await ref('orders/' + id + '/status').transaction((s) => (s === null ? null : s === 'pending' ? next : undefined));
     if (!r.committed || r.snapshot.val() !== next) throw new Error('এই অর্ডার আগেই শেষ করা হয়েছে');
+    const reason = next === 'cancelled' ? String(body.reason || '').trim().slice(0, 200) : '';
+    await ref('orders/' + id).set(Object.assign({}, o, { status: next, updated: Date.now(), reason }));
     if (next === 'cancelled') await ref('wallet/' + o.uid).transaction((b) => (b || 0) + o.price);
   }
   const waiting = list((await ref('orders').orderByChild('status').equalTo('pending').once('value')).val());
   const pending = (await ref('topups').orderByChild('status').equalTo('pending').once('value')).val();
-  return { numbers: (await val('numbers')) || {}, pending: list(pending), orders: waiting };
+  return { numbers: (await val('numbers')) || {}, pending: list(pending), orders: waiting, found };
 }
 // শুধু অফিসিয়াল প্রেরকের "টাকা পেয়েছেন" SMS নেওয়া হয়
 const SENDERS = { bkash: 'bkash', nagad: 'nagad', '16216': 'rocket' };
@@ -102,13 +115,19 @@ function parseSms(from, text) {
   const method = SENDERS[String(from || '').trim().toLowerCase()], t = String(text || '');
   if (!method || !/received/i.test(t)) return null;
   const a = /(?:received\s+Tk\s*|Amount:\s*Tk\s*|^\s*Tk\s*)([\d,]+(?:\.\d+)?)/i.exec(t), x = /(?:TrxID|TxnID)\s*:?\s*([A-Z0-9]{6,20})/i.exec(t);
-  return a && x ? { method, amount: Number(a[1].replace(/,/g, '')), trx: x[1].toUpperCase() } : null;
+  const n = /(?:from|Sender:)\s*(01\d{9})/i.exec(t);
+  return a && x ? { number: n ? n[1].slice(0, 3) + '****' + n[1].slice(-4) : '', method, amount: Number(a[1].replace(/,/g, '')), trx: x[1].toUpperCase() } : null;
 }
 async function match(trx) {
   const s = await val('sms/' + trx), id = s && (await val('trx/' + trx));
   const t = id && (await val('topups/' + id));
-  // মাধ্যম, টাকার পরিমাণ আর Transaction ID তিনটাই মিলতে হবে
-  if (t && t.status === 'pending' && t.method === s.method && t.amount === s.amount) {
+  if (!t || (t.status !== 'waiting' && t.status !== 'pending')) return;
+  const exact = t.method === s.method && t.amount === s.amount;
+  t.number = s.number || '';
+  await ref('topups/' + id + '/number').set(t.number);
+  // আসল SMS আছে কিন্তু পরিমাণ/মাধ্যম মেলেনি: অ্যাডমিন দেখবে, SMS এর পরিমাণটাই ধরা হবে
+  if (t.status === 'waiting') await ref('topups/' + id).set(Object.assign({}, t, { status: 'pending' }, exact ? {} : { claimed: t.amount, amount: s.amount, method: s.method, instant: null }));
+  if (exact) {
     try { await admin({ action: 'approve', id }); } catch (e) { console.log('auto approve:', e.message); }
   }
 }
@@ -118,7 +137,7 @@ async function sms(body) {
   try { const j = JSON.parse(text); if (j && typeof j.text === 'string') text = j.text; } catch (e) {}
   const p = parseSms(body.from, text);
   if (!p) return { ok: false, ignored: true };
-  await ref('sms/' + p.trx).transaction((c) => (c === null ? { method: p.method, amount: p.amount, at: Date.now() } : undefined));
+  await ref('sms/' + p.trx).transaction((c) => (c === null ? { method: p.method, amount: p.amount, number: p.number, at: Date.now() } : undefined));
   await match(p.trx);
   return { ok: true };
 }

@@ -34,9 +34,12 @@
         return '<div class="pf-row">' + shield(x[2]) + '<span style="flex:1"><b>' + x[0] + '</b><br><small>' + x[1] + (to ? ' - ' + to : '+') + ' Tk</small></span><small style="font-weight:700;color:' + (k < i ? '#16a34a' : k === i ? '#2563eb' : '#94a3b8') + '">' + (k < i ? '✓ Unlocked' : k === i ? '✓ Current' : '🔒 Locked') + '</small></div>';
       }).join('') + '</div>' +
       '<div class="pf"><h3>User Information</h3>' + [['NAME', name()], ['PHONE', u.phoneNumber || '—'], ['EMAIL', u.email], ['USER ID', d.pin]].map(function (x) { return '<div class="pf-row"><small>' + x[0] + '</small><b style="word-break:break-all">' + esc(x[1]) + '</b></div>'; }).join('') + '</div>');
-    var S = { pending: 'PENDING', approved: 'COMPLETED', rejected: 'REJECTED' };
-    swap(tr, '<div class="pf"><h3>All Transaction</h3><table style="width:100%;text-align:center;border-collapse:collapse;font-size:14px"><tr><th>TRX ID</th><th>AMOUNT</th><th>STATUS</th></tr>' +
-      (d.history.map(function (t) { return '<tr style="border-top:1px solid #e2e8f0"><td style="padding:12px 2px">' + esc(t.trx) + '</td><td>' + t.amount + '</td><td>' + S[t.status] + '</td></tr>'; }).join('') || '<tr><td colspan="3" style="padding:20px">কোনো লেনদেন নেই</td></tr>') + '</table></div>');
+    var S = { pending: 'PENDING', waiting: 'VERIFYING', approved: 'COMPLETED', rejected: 'REJECTED' };
+    var td = 'border:1px solid #e5e7eb;padding:18px 4px;', th = td + 'background:#e5e7eb;color:#475569;font-weight:600';
+    var total = d.history.reduce(function (n, t) { return n + (t.status === 'approved' ? t.amount : 0); }, 0);
+    swap(tr, '<div style="background:#fff;color:#1f2937;border:1px solid #e5e7eb"><h3 style="margin:0;padding:18px">▤ &nbsp;All Transaction</h3><table style="width:100%;table-layout:fixed;border-collapse:collapse;text-align:center;font-size:15px"><tr><th style="' + th + ';width:38%">NUMBER</th><th style="' + th + ';width:27%">AMOUNT</th><th style="' + th + '">STATUS</th></tr>' +
+      d.history.map(function (t) { return '<tr><td style="' + td + 'color:#f87171;word-break:break-all">' + esc(t.number || t.trx) + '</td><td style="' + td + '">' + t.amount + '</td><td style="' + td + 'font-size:13px">' + S[t.status] + '</td></tr>'; }).join('') +
+      '<tr><td style="' + td + 'text-align:right;font-weight:700">Total:</td><td style="' + td + 'font-weight:700">' + total + '</td><td></td></tr></table></div>');
   }
   function load() {
     return u.getIdToken().then(function (t) { return fetch('/api/wallet', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: '{}' }); })

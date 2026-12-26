@@ -291,6 +291,7 @@ function loadLocal() {
       const b = sanitizeBanners(j.banners).filter(function (e) { return !isUploaded(e) || fs.existsSync(path.join(UPLOAD_DIR, e)); });
       config.banners = b.length ? b : null;
     }
+    if (j.blinks && typeof j.blinks === 'object') config.blinks = j.blinks;
     if (Array.isArray(j.cats)) { try { config.cats = sanitizeCats(j.cats); } catch (e) {} }
     if (j.quick) config.quick = sanitizeQuick(j.quick);
   } catch (e) {}
@@ -554,7 +555,28 @@ function applyTexts(html, inj) {
   return html;
 }
 
+// ব্যানার ও পপআপে চাপলে লিংক খুলবে
+function linkClient(map) {
+  var x = 0, y = 0;
+  addEventListener('pointerdown', function (e) { x = e.clientX; y = e.clientY; }, true);
+  addEventListener('pointerup', function (e) {
+    if (Math.abs(e.clientX - x) > 8 || Math.abs(e.clientY - y) > 8) return;
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    var img = el && el.closest('.slide, .pimg'); img = img && img.querySelector('img');
+    if (!img) return;
+    var url = map[img.closest('.pimg') ? '__pop' : decodeURIComponent(img.getAttribute('src')).replace(/^\//, '')];
+    if (url) window.open(url, '_blank', 'noopener');
+  }, true);
+}
+function linkScript() {
+  const links = config.blinks || {}, map = {};
+  bannerList().forEach(function (e) { if (links[e]) map[decodeURIComponent(bannerSrc(e)).replace(/^\//, '')] = links[e]; });
+  if (links.__pop) map.__pop = links.__pop;
+  return '<script>(' + linkClient.toString() + ')(' + JSON.stringify(map).replace(/</g, '\\u003c') + ');</script>';
+}
+
 function applySiteConfig(html) {
+  html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, function (m) { return linkScript() + m; });
   const inj = [];
 
   if (config.banners) {
@@ -708,6 +730,7 @@ function currentView() {
   const P = config.prod || {}, T = config.texts || {};
   return {
     cats: config.cats || DEFAULT_CATS,
+    blinks: config.blinks || {},
     images: images,
     products: PRODUCTS.map(function (p) {
       const c = P[p.key] || {}, d = defs[p.key] || { name: '', title: '', pill: '', packages: [], rules: [] };
@@ -844,6 +867,19 @@ async function handleApi(req, res, pathname) {
 
     if (req.method === 'POST' && pathname === '/api/admin/pay') {
       return sendJson(res, 200, await require('./wallet').admin(await readJson(req, 4096)));
+    }
+
+    if (req.method === 'POST' && pathname === '/api/admin/blink') {
+      const body = await readJson(req, 4096);
+      const id = String(body.id || '');
+      if (id !== '__pop' && bannerList().indexOf(id) === -1) throw new Error('ব্যানারটা পাওয়া যায়নি');
+      let url = String(body.url || '').trim();
+      if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+      if (url && !/^https?:\/\/[^\s"'<>]{3,300}$/i.test(url)) throw new Error('লিংকটা ঠিক নেই');
+      const blinks = Object.assign({}, config.blinks);
+      if (url) blinks[id] = url; else delete blinks[id];
+      await commit(Object.assign({}, config, { blinks: blinks }), 'Update banner link', [], []);
+      return sendJson(res, 200, currentView());
     }
 
     if (req.method === 'POST' && pathname === '/api/admin/cats') {

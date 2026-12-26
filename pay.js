@@ -23,14 +23,14 @@
     });
   }
   function home() {
-    var st = { pending: ['অপেক্ষমাণ', '#d97706'], approved: ['সফল', '#16a34a'], rejected: ['বাতিল', '#dc2626'] };
+    var st = { pending: ['অপেক্ষমাণ', '#d97706'], waiting: ['যাচাই হচ্ছে', '#d97706'], approved: ['সফল', '#16a34a'], rejected: ['বাতিল', '#dc2626'] };
     original(false); method = '';
     box.innerHTML = '<div style="position:fixed;inset:0;z-index:2000;overflow:auto;background:#f3f7fd;color:#0f172a;padding:20px 24px 30px">' +
       '<div style="' + card + ';display:flex;justify-content:space-between"><button type="button" id="pHome" aria-label="Home" style="border:0;background:none;font-size:26px;color:#64748b">⌂</button><button type="button" id="pMain" aria-label="Close" style="border:0;background:none;font-size:30px;color:#64748b">×</button></div>' +
       '<div style="width:140px;height:140px;margin:28px auto 12px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center"><img src="Main%20logo.jpg" alt="" style="width:95px;height:120px;object-fit:cover;object-position:left"></div>' +
       '<h2 style="text-align:center;color:#64748b;margin:0 0 28px">JISAN TOPUP</h2>' +
       '<div style="background:#004db3;color:#fff;border-radius:10px;padding:14px;text-align:center;font-weight:700">মোবাইল ব্যাংকিং</div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px">' + ['nagad', 'rocket', 'upay', 'bkash'].map(function (m) {
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px">' + ['nagad', 'rocket', 'upay', 'bkash'].filter(function (m) { return !data.numbers['off_' + m]; }).map(function (m) {
         return '<button type="button" data-m="' + m + '" style="height:92px;background:#fff;border:2px solid #e2e8f0;border-radius:10px"><img src="pay-' + m + '.png" alt="' + names[m] + '" style="max-width:100%;max-height:64px"></button>';
       }).join('') + '</div>' +
       '</div>';

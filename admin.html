@@ -597,6 +597,12 @@ function editLogo(){
   });
 }
 
+function linkBox(id,label){
+  var d=document.createElement('div');d.style.margin='6px 0 14px';
+  d.innerHTML='<label class="lb">'+label+'</label><input class="inp" type="url" placeholder="YouTube / Telegram লিংক" value="'+esc((state.cfg.blinks||{})[id]||'')+'"><button type="button" class="btn sm" style="margin-top:6px">লিংক Save</button>';
+  d.querySelector('button').onclick=async function(){try{state.cfg=await api('/api/admin/blink',{id:id,url:d.querySelector('input').value});d.querySelector('input').value=(state.cfg.blinks||{})[id]||'';toast('লিংক সেভ হয়েছে','ok')}catch(x){toast(x.message,'bad')}};
+  return d;
+}
 function editBanners(){
   openSheet('Edit home banners',function(b){drawBannerList(b)});
 }
@@ -624,6 +630,7 @@ function drawBannerList(b){
     $('[data-a=down]',r).onclick=function(){bannerCall({action:'move',index:i,dir:'down'},b)};
     $('[data-a=del]',r).onclick=function(){if(confirm('Banner '+(i+1)+' - delete it?'))bannerCall({action:'delete',index:i},b)};
     list.appendChild(r);
+    list.appendChild(linkBox(x.id,'Banner '+(i+1)+' লিংক'));
   });
 
   var n=2;
@@ -718,14 +725,15 @@ function editPay(){
     var M={bkash:'bKash',nagad:'Nagad',rocket:'Rocket',upay:'উপায়'};
     function run(body){return api('/api/admin/pay',body).then(draw).catch(function(x){toast(x.message,'bad');if(!box.querySelector('input'))box.textContent=x.message})}
     function draw(d){
-      box.innerHTML='<h4>নতুন অর্ডার ('+d.orders.length+')</h4>'+(d.orders.map(function(o){return '<div class="pk-row"><b>'+esc(o.product)+' · '+esc(o.pack)+' · '+o.price+'৳</b><div>Player ID: <b>'+esc(o.player)+'</b></div><small>'+esc(o.email)+' · '+new Date(o.at).toLocaleString()+'</small><div class="btns"><button type="button" class="btn sm" data-a="done" data-id="'+esc(o.id)+'">Complete</button><button type="button" class="btn sm danger" data-a="cancel" data-id="'+esc(o.id)+'">Cancel + টাকা ফেরত</button></div></div>'}).join('')||'<p>কোনো অর্ডার নেই</p>')+'<h4 style="margin-top:18px">অপেক্ষমাণ অনুরোধ ('+d.pending.length+')</h4>'+(d.pending.map(function(t){return '<div class="pk-row"><b>'+t.amount+'৳ · '+M[t.method]+'</b><div>'+esc(t.email)+'</div><div>TrxID: <b>'+esc(t.trx)+'</b></div><small>'+new Date(t.at).toLocaleString()+'</small><div class="btns"><button type="button" class="btn sm" data-a="approve" data-id="'+esc(t.id)+'">Approve</button><button type="button" class="btn sm danger" data-a="reject" data-id="'+esc(t.id)+'">Reject</button></div></div>'}).join('')||'<p>কোনো অনুরোধ নেই</p>')+
-      '<h4 style="margin-top:18px">পেমেন্ট নম্বর</h4>'+Object.keys(M).map(function(m){return '<label class="lb">'+M[m]+'</label><input class="inp" inputmode="tel" data-m="'+m+'" value="'+esc(d.numbers[m]||'')+'" placeholder="খালি রাখলে বন্ধ থাকবে">'}).join('')+
+      box.innerHTML='<h4>নতুন অর্ডার ('+d.orders.length+')</h4>'+(d.orders.map(function(o){return '<div class="pk-row"><b>'+esc(o.product)+' · '+esc(o.pack)+' · '+o.price+'৳</b><div>Player ID: <b>'+esc(o.player)+'</b></div><small>'+esc(o.email)+' · '+new Date(o.at).toLocaleString()+'</small><input class="inp" style="margin-top:8px" maxlength="200" data-why="'+esc(o.id)+'" placeholder="বাতিল করলে কারণ লিখুন (কাস্টমার দেখবে)"><div class="btns"><button type="button" class="btn sm" data-a="done" data-id="'+esc(o.id)+'">Complete</button><button type="button" class="btn sm danger" data-a="cancel" data-id="'+esc(o.id)+'">Cancel + টাকা ফেরত</button></div></div>'}).join('')||'<p>কোনো অর্ডার নেই</p>')+'<h4 style="margin-top:18px">SMS আসেনি? TrxID দিয়ে খুঁজুন</h4><input class="inp" id="pfind" placeholder="Transaction ID"><button type="button" class="btn sm" data-a="find">খুঁজুন</button>'+(d.found?'<div class="pk-row"><b>'+d.found.amount+'৳ · '+M[d.found.method]+'</b><div>'+esc(d.found.email)+'</div><div>TrxID: <b>'+esc(d.found.trx)+'</b></div><div class="btns"><button type="button" class="btn sm" data-a="approve" data-id="'+esc(d.found.id)+'">Approve</button><button type="button" class="btn sm danger" data-a="reject" data-id="'+esc(d.found.id)+'">Reject</button></div></div>':'')+'<h4 style="margin-top:18px">অপেক্ষমাণ অনুরোধ ('+d.pending.length+')</h4>'+(d.pending.map(function(t){return '<div class="pk-row"><b>'+t.amount+'৳ · '+M[t.method]+'</b><div>'+esc(t.email)+'</div><div>TrxID: <b>'+esc(t.trx)+'</b></div>'+(t.claimed?'<div style="color:#dc2626">কাস্টমার লিখেছিল '+t.claimed+'৳, SMS এ এসেছে '+t.amount+'৳</div>':'')+'<small>'+new Date(t.at).toLocaleString()+'</small><div class="btns"><button type="button" class="btn sm" data-a="approve" data-id="'+esc(t.id)+'">Approve</button><button type="button" class="btn sm danger" data-a="reject" data-id="'+esc(t.id)+'">Reject</button></div></div>'}).join('')||'<p>কোনো অনুরোধ নেই</p>')+
+      '<h4 style="margin-top:18px">পেমেন্ট নম্বর</h4>'+Object.keys(M).map(function(m){return '<label class="lb" style="display:flex;justify-content:space-between;align-items:center">'+M[m]+'<span><input type="checkbox" data-on="'+m+'" style="width:20px;height:20px;vertical-align:-4px"'+(d.numbers['off_'+m]?'':' checked')+'> চালু</span></label><input class="inp" inputmode="tel" data-m="'+m+'" value="'+esc(d.numbers[m]||'')+'" placeholder="খালি রাখলে বন্ধ থাকবে">'}).join('')+
       '<label class="lb">টাকা যোগ করার ভিডিও লিংক (https://...)</label><input class="inp" type="url" data-m="video" value="'+esc(d.numbers.video||'')+'">'+
       '<button type="button" class="btn block" data-a="numbers" style="margin-top:12px">নম্বর Save</button>';
     }
     box.onclick=function(e){var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a;
-      if(a==='numbers'){var n={};[].forEach.call(box.querySelectorAll('[data-m]'),function(i){n[i.dataset.m]=i.value});run({action:a,numbers:n}).then(function(){toast('সেভ হয়েছে','ok')})}
-      else if(confirm(a==='approve'?'টাকা পেয়েছেন, TrxID মিলিয়েছেন? Approve করবেন?':a==='done'?'ডায়মন্ড পাঠিয়েছেন? Complete করবেন?':'বাতিল করবেন?')){el.disabled=true;run({action:a,id:el.dataset.id})}};
+      if(a==='find'){run({action:a,trx:box.querySelector('#pfind').value})}
+      else if(a==='numbers'){var n={};[].forEach.call(box.querySelectorAll('[data-m]'),function(i){n[i.dataset.m]=i.value});[].forEach.call(box.querySelectorAll('[data-on]'),function(i){n['off_'+i.dataset.on]=!i.checked});run({action:a,numbers:n}).then(function(){toast('সেভ হয়েছে','ok')})}
+      else if(confirm(a==='approve'?'টাকা পেয়েছেন, TrxID মিলিয়েছেন? Approve করবেন?':a==='done'?'ডায়মন্ড পাঠিয়েছেন? Complete করবেন?':'বাতিল করবেন?')){el.disabled=true;var why=box.querySelector('[data-why="'+el.dataset.id+'"]');run({action:a,id:el.dataset.id,reason:why?why.value:''})}};
     run({action:'list'});
   });
 }
@@ -785,6 +793,7 @@ function editPop(){
   openSheet('Edit popup',function(b){
     b.appendChild(imageCard({key:'pop',num:1,title:'Popup picture',round:false,maxDim:900,square:false,
       desc:'The picture on the popup that opens when the website loads.',hint:'PNG / JPG / WEBP, max 3MB',after:function(){drawSite()}}));
+    b.appendChild(linkBox('__pop','পপআপের লিংক'));
     b.appendChild(textBlock('pop',closeSheet,2));
   });
 }
