@@ -75,7 +75,7 @@
           "packages": [
             {
               "label": "WEEKLY",
-              "name": "",
+              "name": "এখন দেওয়া যাবে না",
               "price": 150
             }
           ]
@@ -88,22 +88,10 @@
           "packages": [
             {
               "label": "WEEKLY",
-              "name": "",
+              "name": "এখন দেওয়া যাবে না",
               "price": 90
             }
           ]
-        }
-      ]
-    },
-    {
-      "title": "Jisan TopUp",
-      "items": [
-        {
-          "name": "Jisan Hi",
-          "title": "",
-          "pill": "",
-          "img": "",
-          "packages": []
         }
       ]
     }
