@@ -166,10 +166,15 @@ function cxClient() {
     });
     all('.po').forEach(function (b) { b.onclick = function () { pick(all('.po'), b); }; });
     inp.oninput = function () { inp.value = inp.value.replace(/\D/g, ''); pn.className = 'pname'; };
-    q('#uidChk').onclick = function () {
-      var id = inp.value.trim(), ok = id.length >= 6;
-      pn.className = 'pname ' + (ok ? 'ok' : 'err');
-      pn.textContent = ok ? 'আইডি: ' + id : 'সঠিক প্লেয়ার আইডি দিন';
+    var chk = q('#uidChk'), chkText = chk.textContent; chk.disabled = false;
+    chk.onclick = function () {
+      var id = inp.value.trim();
+      var say = function (c, t) { pn.className = 'pname ' + c; pn.textContent = t; };
+      if (id.length < 6) return say('err', 'সঠিক প্লেয়ার আইডি দিন');
+      chk.disabled = true; chk.textContent = 'চেক করা হচ্ছে...';
+      window.jtName(id).then(function (n) { if (inp.value.trim() !== id) return; if (n) say('ok', n); else say('err', 'এই আইডির কোনো প্লেয়ার পাওয়া যায়নি'); })
+        .catch(function () { say('err', 'নাম চেক করা যায়নি, আবার চেষ্টা করুন'); })
+        .then(function () { chk.disabled = false; chk.textContent = chkText; });
     };
     var close = function () { o.remove(); window.removeEventListener('hashchange', close); };
     q('.pv-back').onclick = close;
@@ -1019,7 +1024,7 @@ function handle(req, res) {
 
       return sendHome(req, res);
     }
-    serveFile(filePath, res, 'public, max-age=3600');
+    serveFile(filePath, res, /\.(js|html)$/i.test(filePath) ? 'no-cache' : 'public, max-age=3600');
   });
 }
 

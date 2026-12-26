@@ -25,7 +25,7 @@
     var order = { view: card ? 'custom' : v.id.replace('View', ''), card: card, pack: pack, player: inp.value.trim() };
     if (po && /instant/i.test(po.textContent)) {
       order.price = Number(price.replace(/[^\d.]/g, '')) || Number(pk.dataset.price);
-      window.jtInstant = order; location.hash = 'add-money'; return;
+      window.jtPay(order); return;
     }
     busy = true; buy.textContent = 'অপেক্ষা করুন...';
     api(Object.assign({ action: 'order' }, order))

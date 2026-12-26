@@ -3170,6 +3170,8 @@ setInterval(fetchFreshAccountConfig, 15000);
   }
   function clearDetail(box){ var n=box.nextElementSibling; if(n&&n.classList.contains('ucd')){ n.className='ucd'; n.textContent=''; } }
 
+  // নতুন ক্যাটাগরির কার্ডের পেজও একই API ব্যবহার করে
+  window.jtName=function(uid){ return fetch(API_URL+encodeURIComponent(uid),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); }).then(pickName); };
   PAGES.forEach(function(ids){
     var btn=document.getElementById(ids[0]), inp=document.getElementById(ids[1]), box=document.getElementById(ids[2]);
     if(!btn||!inp||!box) return;

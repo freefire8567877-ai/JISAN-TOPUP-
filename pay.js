@@ -51,7 +51,7 @@
       '<button type="button" id="pOk" style="' + btn + '#b00020">ভেরিফাই</button>' + (data.numbers.video ? '<a id="pVideo" href="' + esc(data.numbers.video) + '" target="_blank" rel="noopener" style="' + btn + '#2563eb;display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-top:10px">▶ কীভাবে টাকা যোগ করবেন, ভিডিও দেখুন</a>' : '');
   }
   function load() {
-    original(true); document.getElementById('amLg').style.display = 'none'; document.getElementById('amGoTx').textContent = 'Add Money Securely';
+    original(!(window.jtInstant || instant)); document.getElementById('amLg').style.display = 'none'; document.getElementById('amGoTx').textContent = 'Add Money Securely';
     return api().then(function (d) { data = d; balance(); document.getElementById('amBal').textContent = d.balance; });
   }
   document.getElementById('amGo').addEventListener('click', function (e) {
@@ -63,7 +63,7 @@
   }, true);
   box.onclick = function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.id === 'pMain') original(true);
+    if (b.id === 'pMain') { original(true); if (instant) { instant = null; history.back(); } }
     else if (b.id === 'pHome') { original(true); location.hash = ''; }
     else if (b.dataset.m) {
       if (!data.numbers[b.dataset.m]) return alert(names[b.dataset.m] + ' এখন বন্ধ আছে');
@@ -74,6 +74,8 @@
     else if (b.id === 'pBack') home();
     else if (b.id === 'pOk') { b.disabled = true; api({ action: 'add', amount: amount, method: method, trx: el('pTrx').value, order: instant }).then(function (d) { data = d; instant = null; original(true); alert('অনুরোধ জমা হয়েছে। যাচাই হলে ব্যালেন্সে যোগ হবে।'); }).catch(function (x) { b.disabled = false; alert(x.message); }); }
   };
+  // Instant Pay: Add Money পেজ না দেখিয়ে সরাসরি bKash/Nagad বাছাই
+  window.jtPay = function (o) { window.jtInstant = o; original(false); box.textContent = 'লোড হচ্ছে...'; location.hash = 'add-money'; };
   addEventListener('click', function (e) { if (e.target.closest('a[href="#add-money"]')) { instant = null; original(true); } });
   var t = setInterval(function () {
     if (!window.firebase || !firebase.apps || !firebase.apps.length || !firebase.auth) return;
