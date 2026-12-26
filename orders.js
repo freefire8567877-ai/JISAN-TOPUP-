@@ -1,4 +1,5 @@
 (function () {
+  function alert(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t.jt); t.jt = setTimeout(function () { t.classList.remove('show'); }, 3500); }
   var BUY = '#buyBtn, [id$="Buy"]', user = null, busy = false, S = { pending: ['Pending', '#d97706'], completed: ['Completed', '#16a34a'], cancelled: ['Cancelled (টাকা ফেরত)', '#dc2626'] };
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function api(body) {
@@ -20,11 +21,14 @@
     var v = buy.closest('main'), pk = v.querySelector('.pk.on'), inp = v.querySelector('#uid, [id$="Inp"]'), po = v.querySelector('.po.on');
     if (!pk) return alert('একটা প্যাকেজ বাছাই করুন');
     if (!/^\d{6,15}$/.test(inp.value.trim())) return alert('সঠিক প্লেয়ার আইডি দিন');
-    if (po && /instant/i.test(po.textContent)) { location.hash = 'add-money'; return alert('Instant Pay এখনো চালু হয়নি। আগে Add Money করে Wallet Pay দিন।'); }
     var card = v.dataset.card, pack = card ? pk.querySelector('span').textContent : pk.dataset.name, price = pk.querySelector('b').textContent;
-    if (!confirm(pack + ' (' + price + ') কিনবেন?\nPlayer ID: ' + inp.value.trim())) return;
+    var order = { view: card ? 'custom' : v.id.replace('View', ''), card: card, pack: pack, player: inp.value.trim() };
+    if (po && /instant/i.test(po.textContent)) {
+      order.price = Number(price.replace(/[^\d.]/g, '')) || Number(pk.dataset.price);
+      window.jtInstant = order; location.hash = 'add-money'; return;
+    }
     busy = true; buy.textContent = 'অপেক্ষা করুন...';
-    api({ action: 'order', view: card ? 'custom' : v.id.replace('View', ''), card: card, pack: pack, player: inp.value.trim() })
+    api(Object.assign({ action: 'order' }, order))
       .then(function (d) { busy = false; var w = document.querySelector('a.wallet'); if (w) w.lastChild.textContent = d.balance + '৳'; alert('অর্ডার সফল হয়েছে'); location.hash = 'my-orders'; show(d); })
       .catch(function (x) { busy = false; label(); alert(x.message); });
   }, true);

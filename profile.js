@@ -11,6 +11,7 @@
   document.head.appendChild(st);
   function name() { return u.displayName || u.email.split('@')[0]; }
   function pic(s) { var b = 'width:' + s + 'px;height:' + s + 'px;font-size:' + s / 2.5 + 'px'; return u.photoURL ? '<img class="pf-av" referrerpolicy="no-referrer" src="' + esc(u.photoURL) + '" alt="" style="' + b + '">' : '<span class="pf-av" style="' + b + '">' + esc(name().charAt(0).toUpperCase()) + '</span>'; }
+  function tick() { return u.emailVerified ? ' <svg viewBox="0 0 24 24" aria-label="Verified" style="width:20px;height:20px;vertical-align:-3px"><path fill="#1d9bf0" d="M12 1l2.6 2 3.3-.2 1 3.1 2.8 1.8-1 3.1 1 3.1-2.8 1.8-1 3.1-3.3-.2-2.6 2-2.6-2-3.3.2-1-3.1-2.8-1.8 1-3.1-1-3.1 2.8-1.8 1-3.1 3.3.2z"/><path fill="none" stroke="#fff" stroke-width="2.4" d="M7.500 12.200l3 3 6-6"/></svg>' : ''; }
   function swap(view, html) {
     var box = view.querySelector(':scope>.pf-root');
     if (!box) { box = document.createElement('div'); box.className = 'pf-root'; view.appendChild(box); }
@@ -23,7 +24,7 @@
     var r = RANKS[i], next = RANKS[i + 1], pct = next ? Math.floor((spent - r[1]) / (next[1] - r[1]) * 100) : 100;
     var shield = function (c) { return '<span class="pf-sh" style="background:linear-gradient(160deg,' + c + ',#111827)"></span>'; };
     var stat = function (l, v) { return '<div class="pf"><small>' + l + '</small><br><b style="font-size:20px">' + v + '</b></div>'; };
-    swap(ac, '<div class="pf pf-c">' + pic(110) + '<h2 style="margin:12px 0 4px">' + esc(name()) + '</h2>' + (u.emailVerified ? '<div style="color:#16a34a;font-weight:700">● Verified</div>' : '') +
+    swap(ac, '<div class="pf pf-c">' + pic(110) + '<h2 style="margin:12px 0 4px">' + esc(name()) + tick() + '</h2>' +
       '<div style="color:#64748b;margin:8px 0 14px">Support PIN: ' + esc(d.pin) + '</div><div class="pf-row" style="justify-content:center">' + shield(r[2]) + '<span><b>' + r[0] + ' Member</b><br><small>Level ' + (i + 1) + ' / Current Rank</small></span></div></div>' +
       '<div class="pf"><small>Wallet Balance</small><div style="font-size:40px;font-weight:800;margin:6px 0 14px">Tk ' + d.balance + '</div><a class="pf-btn" href="#add-money">Add Money</a></div>' +
       '<div class="pf pf-c" style="background:linear-gradient(135deg,#111827,' + r[2] + ');color:#fff"><small style="letter-spacing:3px">CURRENT RANK</small><h2 style="margin:8px 0">' + r[0] + '</h2><div class="pf-bar"><i style="width:' + pct + '%"></i></div><small>' + (next ? 'Need only ' + (next[1] - spent) + ' Tk to unlock ' + next[0] : 'সর্বোচ্চ র‍্যাঙ্ক') + '</small></div>' +
@@ -44,7 +45,7 @@
   }
   function drawer() {
     var o = document.createElement('div'); o.className = 'pf-dr';
-    o.innerHTML = '<div><div style="display:flex;gap:12px;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:14px">' + pic(52) + '<span style="min-width:0"><b>Hi, ' + esc(name()) + '</b><br><small style="word-break:break-all">' + esc(u.email) + '</small></span></div>' +
+    o.innerHTML = '<div><div style="display:flex;gap:12px;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:14px">' + pic(52) + '<span style="min-width:0"><b>Hi, ' + esc(name()) + tick() + '</b><br><small style="word-break:break-all">' + esc(u.email) + '</small></span></div>' +
       [['account', 'home', 'My Account'], ['my-orders', 'bag', 'My Orders'], ['my-codes', 'card', 'My Codes'], ['my-transaction', 'doc', 'My Transaction'], ['add-money', 'wal', 'Add Money'], ['contact-us', 'info', 'Contact Us']].map(function (x) { return '<a href="#' + x[0] + '"><svg style="width:21px;height:21px;margin-right:12px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2"><use href="#' + x[1] + '"/></svg>' + x[2] + '</a>'; }).join('') +
       '<button type="button" data-out style="color:#dc2626;border-top:1px solid #e2e8f0">Log Out</button></div>';
     o.onclick = function (e) {

@@ -1,4 +1,6 @@
 (function () {
+  function alert(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t.jt); t.jt = setTimeout(function () { t.classList.remove('show'); }, 3500); }
+  var instant = null;
   var view = document.getElementById('amView'), data = null, amount = 0, method = '';
   var names = { bkash: 'bKash', nagad: 'Nagad', rocket: 'Rocket', upay: 'উপায়' }, colors = { bkash: '#e2136e', nagad: '#e21b22', rocket: '#8c2a86', upay: '#0d56a3' };
   var box = document.createElement('div');
@@ -23,7 +25,7 @@
   function home() {
     var st = { pending: ['অপেক্ষমাণ', '#d97706'], approved: ['সফল', '#16a34a'], rejected: ['বাতিল', '#dc2626'] };
     original(false); method = '';
-    box.innerHTML = '<div style="position:fixed;inset:0;z-index:2000;overflow:auto;background:#f3f7fd;color:#0f172a;padding:20px 24px 110px">' +
+    box.innerHTML = '<div style="position:fixed;inset:0;z-index:2000;overflow:auto;background:#f3f7fd;color:#0f172a;padding:20px 24px 30px">' +
       '<div style="' + card + ';display:flex;justify-content:space-between"><button type="button" id="pHome" aria-label="Home" style="border:0;background:none;font-size:26px;color:#64748b">⌂</button><button type="button" id="pMain" aria-label="Close" style="border:0;background:none;font-size:30px;color:#64748b">×</button></div>' +
       '<div style="width:140px;height:140px;margin:28px auto 12px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center"><img src="Main%20logo.jpg" alt="" style="width:95px;height:120px;object-fit:cover;object-position:left"></div>' +
       '<h2 style="text-align:center;color:#64748b;margin:0 0 28px">JISAN TOPUP</h2>' +
@@ -31,7 +33,7 @@
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px">' + ['nagad', 'rocket', 'upay', 'bkash'].map(function (m) {
         return '<button type="button" data-m="' + m + '" style="height:92px;background:#fff;border:2px solid #e2e8f0;border-radius:10px"><img src="pay-' + m + '.png" alt="' + names[m] + '" style="max-width:100%;max-height:64px"></button>';
       }).join('') + '</div>' +
-      '<button type="button" id="pGo" style="position:fixed;left:0;right:0;bottom:0;border:0;border-radius:22px 22px 0 0;padding:28px;background:#d6e7ff;color:#0056cc;font-size:20px;font-weight:700">পে করুন ' + amount.toFixed(2) + '</button></div>';
+      '</div>';
   }
   function pay() {
     var num = esc(data.numbers[method]), n = names[method], c = colors[method];
@@ -46,7 +48,7 @@
       '<div style="' + white + ';font-size:22px"><b>৳ ' + amount + '</b></div>' +
       '<div style="background:' + c + ';color:#fff;border-radius:16px;padding:18px;margin-bottom:14px"><h3 style="text-align:center;margin:0">ট্রানজেকশন আইডি দিন</h3><input id="pTrx" placeholder="ট্রানজেকশন আইডি দিন" style="' + inp + ';background:#fff;color:#0f172a">' +
       steps.map(function (t) { return '<div style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.15);line-height:1.7">• ' + t + '</div>'; }).join('') + '</div>' +
-      '<button type="button" id="pOk" style="' + btn + '#b00020">ভেরিফাই</button><button type="button" id="pBack" style="' + btn + '#64748b;margin-top:10px">ফিরে যান</button>';
+      '<button type="button" id="pOk" style="' + btn + '#b00020">ভেরিফাই</button>' + (data.numbers.video ? '<a id="pVideo" href="' + esc(data.numbers.video) + '" target="_blank" rel="noopener" style="' + btn + '#2563eb;display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-top:10px">▶ কীভাবে টাকা যোগ করবেন, ভিডিও দেখুন</a>' : '');
   }
   function load() {
     original(true); document.getElementById('amLg').style.display = 'none'; document.getElementById('amGoTx').textContent = 'Add Money Securely';
@@ -66,17 +68,20 @@
     else if (b.dataset.m) {
       if (!data.numbers[b.dataset.m]) return alert(names[b.dataset.m] + ' এখন বন্ধ আছে');
       method = b.dataset.m;
-      [].forEach.call(box.querySelectorAll('[data-m]'), function (x) { x.style.borderColor = x === b ? '#004db3' : '#e2e8f0'; });
+      pay();
     }
-    else if (b.id === 'pGo') { if (!method) return alert('একটা পেমেন্ট মাধ্যম বাছাই করুন'); pay(); }
     else if (b.id === 'pCopy') navigator.clipboard.writeText(data.numbers[method]);
     else if (b.id === 'pBack') home();
-    else if (b.id === 'pOk') { b.disabled = true; api({ action: 'add', amount: amount, method: method, trx: el('pTrx').value }).then(function (d) { data = d; home(); alert('অনুরোধ জমা হয়েছে। যাচাই হলে ব্যালেন্সে যোগ হবে।'); }).catch(function (x) { b.disabled = false; alert(x.message); }); }
+    else if (b.id === 'pOk') { b.disabled = true; api({ action: 'add', amount: amount, method: method, trx: el('pTrx').value, order: instant }).then(function (d) { data = d; instant = null; original(true); alert('অনুরোধ জমা হয়েছে। যাচাই হলে ব্যালেন্সে যোগ হবে।'); }).catch(function (x) { b.disabled = false; alert(x.message); }); }
   };
+  addEventListener('click', function (e) { if (e.target.closest('a[href="#add-money"]')) { instant = null; original(true); } });
   var t = setInterval(function () {
     if (!window.firebase || !firebase.apps || !firebase.apps.length || !firebase.auth) return;
     clearInterval(t);
     firebase.auth().onAuthStateChanged(function (u) { if (u) load().catch(function () {}); });
-    addEventListener('hashchange', function () { if (location.hash === '#add-money' && firebase.auth().currentUser) load().catch(function () {}); });
+    addEventListener('hashchange', function () { if (location.hash === '#add-money' && firebase.auth().currentUser) load().then(function () {
+      var o = window.jtInstant; window.jtInstant = null; instant = o || null;
+      if (o) { amount = o.price; home(); }
+    }).catch(function () {}); });
   }, 300);
 })();

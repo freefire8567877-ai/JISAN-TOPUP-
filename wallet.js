@@ -12,20 +12,35 @@ const ref = (p) => fb().database().ref('jt/' + p);
 const val = async (p) => (await ref(p).once('value')).val();
 const list = (o) => Object.keys(o || {}).map((id) => Object.assign({ id }, o[id])).sort((a, b) => b.at - a.at);
 
+async function place(uid, email, item, player) {
+  const r = await ref('wallet/' + uid).transaction((b) => (b === null ? null : b >= item.price ? b - item.price : undefined));
+  if (!r.committed || r.snapshot.val() === null) throw new Error('ব্যালেন্স যথেষ্ট নেই, Add Money করুন');
+  const id = ref('orders').push().key;
+  try { await ref('orders/' + id).set({ uid, email, product: item.product, pack: item.pack, price: item.price, player, status: 'pending', at: Date.now() }); }
+  catch (e) { await ref('wallet/' + uid).transaction((b) => (b || 0) + item.price); throw e; }
+}
+
 async function user(action, token, body, priceOf) {
   let u;
   try { u = await fb().auth().verifyIdToken(token); } catch (e) { if (!app) throw e; throw new Error('আবার লগ ইন করুন'); }
   const mine = async () => list((await ref('topups').orderByChild('uid').equalTo(u.uid).once('value')).val()).slice(0, 20);
   if (action === 'add') {
     const amount = Math.floor(Number(body.amount)), trx = String(body.trx || '').trim().toUpperCase(), method = String(body.method);
-    if (!(amount >= 10 && amount <= 100000)) throw new Error('টাকার পরিমাণ ১০ থেকে ১,০০,০০০ দিন');
+    // Instant Pay: টাকা যাচাই হলে এই অর্ডারটা নিজে থেকে হবে
+    let instant = null;
+    if (body.order) {
+      const item = priceOf(body.order), player = String(body.order.player || '').trim();
+      if (!item || item.price !== amount || !/^\d{6,15}$/.test(player)) throw new Error('অর্ডারের তথ্য মিলছে না, আবার চেষ্টা করুন');
+      instant = { item, player };
+    }
+    if (!(amount >= (instant ? 1 : 10) && amount <= 100000)) throw new Error('টাকার পরিমাণ ১০ থেকে ১,০০,০০০ দিন');
     if (METHODS.indexOf(method) === -1) throw new Error('পেমেন্ট মাধ্যম বাছাই করুন');
     if (!/^[A-Z0-9]{6,20}$/.test(trx)) throw new Error('সঠিক ট্রানজেকশন আইডি দিন');
     if ((await mine()).filter((t) => t.status === 'pending').length >= 3) throw new Error('আগের অনুরোধগুলো যাচাই হওয়া পর্যন্ত অপেক্ষা করুন');
     const id = ref('topups').push().key;
     const claim = await ref('trx/' + trx).transaction((c) => (c === null ? id : undefined));
     if (!claim.committed) throw new Error('এই ট্রানজেকশন আইডি আগে ব্যবহার হয়েছে');
-    await ref('topups/' + id).set({ uid: u.uid, email: u.email || '', method, amount, trx, status: 'pending', at: Date.now() });
+    await ref('topups/' + id).set({ uid: u.uid, email: u.email || '', method, amount, trx, status: 'pending', at: Date.now(), instant });
     await match(trx); // SMS আগেই এসে থাকলে সাথে সাথে যোগ হবে
   }
   const myOrders = async () => list((await ref('orders').orderByChild('uid').equalTo(u.uid).once('value')).val());
@@ -35,16 +50,12 @@ async function user(action, token, body, priceOf) {
     // দাম সবসময় সার্ভার থেকে নেওয়া হয়, ব্রাউজার থেকে নয়
     const item = priceOf(body);
     if (!item) throw new Error('প্যাকেজটা পাওয়া যায়নি, পেজ রিফ্রেশ করুন');
-    const r = await ref('wallet/' + u.uid).transaction((b) => (b === null ? null : b >= item.price ? b - item.price : undefined));
-    if (!r.committed || r.snapshot.val() === null) throw new Error('ব্যালেন্স যথেষ্ট নেই, Add Money করুন');
-    const id = ref('orders').push().key;
-    try { await ref('orders/' + id).set({ uid: u.uid, email: u.email || '', product: item.product, pack: item.pack, price: item.price, player, status: 'pending', at: Date.now() }); }
-    catch (e) { await ref('wallet/' + u.uid).transaction((b) => (b || 0) + item.price); throw e; }
+    await place(u.uid, u.email || '', item, player);
   }
   // প্রতিটা ইউজারের আলাদা আইডি (Support PIN)
   let me = await val('users/' + u.uid);
-  if (!me) {
-    const c = await ref('counter').transaction((n) => (n || 10099) + 1);
+  if (!me || me.pin >= 10000) {
+    const c = await ref('pin_counter').transaction((n) => (n || 1000) + 1);
     me = { pin: c.snapshot.val(), email: u.email || '', name: u.name || '', at: Date.now() };
     await ref('users/' + u.uid).set(me);
   }
@@ -57,6 +68,8 @@ async function admin(body) {
   if (body.action === 'numbers') {
     const n = {};
     METHODS.forEach((m) => { n[m] = String((body.numbers || {})[m] || '').replace(/[^0-9+]/g, '').slice(0, 15); });
+    const v = String((body.numbers || {}).video || '').trim();
+    n.video = /^https:\/\/[^\s"'<>]+$/.test(v) ? v.slice(0, 300) : '';
     await ref('numbers').set(n);
   }
   if (body.action === 'approve' || body.action === 'reject') {
@@ -66,7 +79,10 @@ async function admin(body) {
     // একই অনুরোধ দুইবার Approve হওয়া আটকায়
     const r = await ref('topups/' + id + '/status').transaction((s) => (s === null ? null : s === 'pending' ? next : undefined));
     if (!r.committed || r.snapshot.val() !== next) throw new Error('এটা আগেই যাচাই করা হয়েছে');
-    if (next === 'approved') await ref('wallet/' + t.uid).transaction((b) => (b || 0) + t.amount);
+    if (next === 'approved') {
+      await ref('wallet/' + t.uid).transaction((b) => (b || 0) + t.amount);
+      if (t.instant) await place(t.uid, t.email, t.instant.item, t.instant.player);
+    }
   }
   if (body.action === 'done' || body.action === 'cancel') {
     const id = String(body.id || '').replace(/[^\w-]/g, ''), next = body.action === 'done' ? 'completed' : 'cancelled';
@@ -97,7 +113,10 @@ async function match(trx) {
   }
 }
 async function sms(body) {
-  const p = parseSms(body.from, body.text);
+  // কিছু ফরওয়ার্ডার অ্যাপ SMS টা JSON {"text": "..."} আকারে পাঠায়
+  let text = body.text;
+  try { const j = JSON.parse(text); if (j && typeof j.text === 'string') text = j.text; } catch (e) {}
+  const p = parseSms(body.from, text);
   if (!p) return { ok: false, ignored: true };
   await ref('sms/' + p.trx).transaction((c) => (c === null ? { method: p.method, amount: p.amount, at: Date.now() } : undefined));
   await match(p.trx);
