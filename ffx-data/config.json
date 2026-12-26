@@ -97,6 +97,7 @@
     }
   ],
   "blinks": {
-    "__pop": "https://t.me/jisantopup"
+    "__pop": "https://t.me/jisantopup",
+    "default:Banner 1.jpg": "https://t.me/jisantopup"
   }
 }
