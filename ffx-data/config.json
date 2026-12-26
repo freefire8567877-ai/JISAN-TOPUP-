@@ -63,6 +63,12 @@
     }
   },
   "texts": null,
+  "blinks": {
+    "__pop": "https://t.me/jisantopup",
+    "default:Banner 1.jpg": "https://t.me/jisantopup",
+    "default:Banner 2.jpg": "https://t.me/jisantopup",
+    "default:Banner 3.jpg": "https://t.me/jisantopup"
+  },
   "cats": [
     {
       "title": "BONUS OFFER",
@@ -96,10 +102,5 @@
       ]
     }
   ],
-  "blinks": {
-    "__pop": "https://t.me/jisantopup",
-    "default:Banner 1.jpg": "https://t.me/jisantopup",
-    "default:Banner 2.jpg": "https://t.me/jisantopup",
-    "default:Banner 3.jpg": "https://t.me/jisantopup"
-  }
+  "wa": "8801621808564"
 }
