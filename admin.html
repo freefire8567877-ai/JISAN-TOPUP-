@@ -535,7 +535,7 @@ function drawSite(){
      '<div class="ed hero-ed"><section class="s-hero"><img id="sHeroImg" src="'+esc(bn[prevIdx].src)+'" alt="">'+
        '<div class="s-dots">'+bn.map(function(b,i){return '<i data-i="'+i+'" class="'+(i===prevIdx?'on':'')+'"></i>'}).join('')+'</div></section>'+
        pen('Edit banner','banners',true)+'</div>'+
-     '<div class="s-quick">'+q.map(function(x,i){
+     '<div class="s-quick">'+q.slice(0,2).map(function(x,i){
         return '<div class="ed"><span class="s-q"><span class="s-ic">'+svgi(QICON[i],1)+'</span><b>'+esc(x.label)+'</b></span>'+pen('Edit '+QNAME[i],'q'+i)+'</div>';
      }).join('')+'</div>'+
      c.cats.map(function(k){return '<div class="s-sec"><i></i><h3>'+esc(k.title)+'</h3></div><div class="s-grid">'+k.items.map(function(it){return '<div class="ed"><div class="s-card" data-edit="cats"><div class="im"><img src="'+esc(it.img?'/uploads/'+it.img:logo)+'" alt=""'+(it.img?'':' style="object-fit:contain"')+'></div><div class="cl">'+esc(it.name)+'</div></div></div>'}).join('')+'</div>'}).join('')+

@@ -12,13 +12,35 @@ const ref = (p) => fb().database().ref('jt/' + p);
 const val = async (p) => (await ref(p).once('value')).val();
 const list = (o) => Object.keys(o || {}).map((id) => Object.assign({ id }, o[id])).sort((a, b) => b.at - a.at);
 
-async function place(uid, email, item, player) {
+// FF Likes: অ্যাডমিনে বসানো API দিয়ে অটো লাইক। সফল নিশ্চিত না হলে অর্ডার pending থাকে
+async function autoLike(id, item, player) {
+  if (item.product !== 'FF Likes' || !/^200\b/.test(item.pack)) return;
+  const url = await val('settings/likeapi');
+  if (!url) return;
+  let note, done = false;
+  try {
+    const res = await fetch(url.replace('{uid}', encodeURIComponent(player)), { signal: AbortSignal.timeout(60000) });
+    const text = (await res.text()).slice(0, 4000);
+    note = 'API ' + res.status + ': ' + text.slice(0, 300);
+    const given = (o) => o && typeof o === 'object' && Object.keys(o).some((k) => (/like/i.test(k) && /given|added|sent/i.test(k) && Number(o[k]) > 0) || given(o[k]));
+    done = res.ok && given(JSON.parse(text));
+  } catch (e) { note = note || 'API কাজ করেনি: ' + e.message; }
+  note = note.split(url).join('').replace(/userkey=[^&\s"']+/gi, 'userkey=***');
+  await ref('orders/' + id + '/apiNote').set(note);
+  if (done) {
+    const r = await ref('orders/' + id + '/status').transaction((s) => (s === null ? null : s === 'pending' ? 'completed' : undefined));
+    if (r.committed) await ref('orders/' + id + '/updated').set(Date.now());
+  }
+}
+
+async function place(uid, email, item, player, manual) {
   const r = await ref('wallet/' + uid).transaction((b) => (b === null ? null : b >= item.price ? b - item.price : undefined));
   if (!r.committed || r.snapshot.val() === null) throw new Error('ব্যালেন্স যথেষ্ট নেই, Add Money করুন');
   const id = ref('orders').push().key;
   try { const no = (await ref('order_counter').transaction((n) => (n || 100000) + 1)).snapshot.val();
     await ref('orders/' + id).set({ no, uid, email, product: item.product, pack: item.pack, price: item.price, player, status: 'pending', at: Date.now() }); }
   catch (e) { await ref('wallet/' + uid).transaction((b) => (b || 0) + item.price); throw e; }
+  if (!manual) autoLike(id, item, player).catch((e) => console.log('auto like:', e.message));
   return id;
 }
 
@@ -78,6 +100,15 @@ async function panel(body) {
     return { users: Object.keys(users).map((uid) => Object.assign({ uid, balance: bal[uid] || 0 }, users[uid])).sort((a, b) => b.at - a.at),
       topups: list(await val('topups')).slice(0, 300), orders: list(await val('orders')).slice(0, 300), logs: list(await val('logs')).slice(0, 100) };
   }
+  if (body.action === 'likeapi') {
+    if (typeof body.url === 'string') {
+      const url = body.url.trim();
+      if (url && !(/^https:\/\/[^\s"'<>]{8,400}$/.test(url) && url.includes('{uid}'))) throw new Error('https দিয়ে শুরু আর {uid} থাকা লিংক দিন');
+      await ref('settings/likeapi').set(url);
+      await log('Config', 'Like API updated');
+    }
+    return { url: (await val('settings/likeapi')) || '' };
+  }
   if (body.action === 'adjust' || body.action === 'block') {
     const uid = String(body.uid || '').replace(/[^\w-]/g, ''), me = uid && (await val('users/' + uid));
     if (!me) throw new Error('ইউজার পাওয়া যায়নি');
@@ -128,7 +159,7 @@ async function admin(body) {
     if (next === 'approved') {
       await ref('wallet/' + t.uid).transaction((b) => (b || 0) + t.amount);
       if (t.instant) {
-        const oid = await place(t.uid, t.email, t.instant.item, t.instant.player);
+        const oid = await place(t.uid, t.email, t.instant.item, t.instant.player, body.complete);
         // অ্যাডমিন অর্ডার পেজ থেকে Confirm করলে অর্ডার সরাসরি Completed
         if (body.complete) { await ref('orders/' + oid + '/status').set('completed'); await ref('orders/' + oid + '/updated').set(Date.now()); }
       }

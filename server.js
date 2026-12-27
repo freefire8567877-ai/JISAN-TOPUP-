@@ -293,6 +293,8 @@ function loadLocal() {
     }
     if (/^\d{10,15}$/.test(j.wa || '')) config.wa = j.wa;
     if (typeof j.notice === 'string') config.notice = j.notice;
+    if (Array.isArray(j.hidden)) config.hidden = j.hidden;
+    if (j.slinks && typeof j.slinks === 'object') config.slinks = j.slinks;
     if (j.blinks && typeof j.blinks === 'object') config.blinks = j.blinks;
     if (Array.isArray(j.cats)) { try { config.cats = sanitizeCats(j.cats); } catch (e) {} }
     if (j.quick) config.quick = sanitizeQuick(j.quick);
@@ -580,9 +582,9 @@ function linkScript() {
 function waClient(url) {
   function link(cls, inner) { var a = document.createElement('a'); a.className = cls; a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = inner; return a; }
   var menu = document.querySelector('#fab .menu');
-  if (menu) menu.insertBefore(link('', 'WhatsApp<span style="background:#25d366"></span>'), menu.firstChild);
+  if (menu) { var w = link('', 'WhatsApp<span style="background:#25d366 url(/whatsapp.png) center/cover no-repeat;border-radius:50%;overflow:hidden"></span>'); w.setAttribute('data-wa', ''); menu.insertBefore(w, menu.firstChild); }
   var help = document.querySelectorAll('a.help');
-  [].forEach.call(help, function (h) { var a = link('help', '<span class="ti" style="background:#25d366;color:#fff;font-weight:800">W</span><span><b>WhatsApp HelpLine</b><p>চ্যাট করতে চাপুন</p></span>'); h.parentNode.insertBefore(a, h.nextSibling); });
+  [].forEach.call(help, function (h) { var a = link('help', '<span class="ti" style="background:none;padding:0;overflow:hidden;border-radius:50%"><img src="/whatsapp.png" alt="" style="width:100%;height:100%;display:block;border-radius:50%;object-fit:cover"></span><span><b>WhatsApp HelpLine</b><p>চ্যাট করতে চাপুন</p></span>'); a.setAttribute('data-wa', ''); h.parentNode.insertBefore(a, h.nextSibling); });
 }
 
 // নতুন কার্ড ডিজাইন ও নোটিস বার
@@ -614,7 +616,32 @@ function lookClient(text) {
 const DEFAULT_NOTICE = 'JISAN TOPUP-এ আপনাকে স্বাগতম।';
 function noticeText() { return config.notice === undefined ? DEFAULT_NOTICE : config.notice; }
 
+// প্রতিটা জায়গার আলাদা লিংক
+const LINK_SLOTS = [["হোম পেজ (ব্যানারের নিচে)", "home_tg", "Telegram বাটন", ".quick a[data-link=\"telegram-channel\"]"], ["হোম পেজ (ব্যানারের নিচে)", "home_grp", "Join Group বাটন", ".quick a[data-link=\"telegram-group\"]"], ["সাপোর্ট বাটন (হেডফোন)", "fab_wa", "WhatsApp", "#fab .menu a[data-wa]"], ["সাপোর্ট বাটন (হেডফোন)", "fab_tg", "Telegram", "#fab .menu a[data-link=\"telegram-channel\"]"], ["সাপোর্ট বাটন (হেডফোন)", "fab_grp", "Join Group", "#fab .menu a[data-link=\"telegram-group\"]"], ["সাপোর্ট বাটন (হেডফোন)", "fab_yt", "YouTube", "#fab .menu a[data-link=\"youtube-channel\"]"], ["Contact Us পেজ", "ct_tg", "Telegram চ্যানেল", "#ctView a.ct-card[data-link=\"telegram-channel\"]"], ["Contact Us পেজ", "ct_grp", "Telegram গ্রুপ", "#ctView a.ct-card[data-link=\"telegram-group\"]"], ["Contact Us পেজ", "ct_yt", "YouTube", "#ctView a.ct-card[data-link=\"youtube-channel\"]"], ["HelpLine কার্ড", "help_tg", "Telegram HelpLine", "a.help[data-link]"], ["HelpLine কার্ড", "help_wa", "WhatsApp HelpLine", "a.help[data-wa]"], ["প্রোডাক্ট পেজের সাহায্য লিংক", "how_ff", "FF Likes", "#ffView a.pv-help"], ["প্রোডাক্ট পেজের সাহায্য লিংক", "how_uid", "UID Topup ও নতুন কার্ড", "#uidView a.pv-help"], ["প্রোডাক্ট পেজের সাহায্য লিংক", "how_wm", "Weekly/Monthly", "#wmView a.pv-help"], ["প্রোডাক্ট পেজের সাহায্য লিংক", "how_wl", "Weekly Lite", "#wlView a.pv-help"], ["প্রোডাক্ট পেজের সাহায্য লিংক", "how_lu", "Level Up Pass", "#luView a.pv-help"], ["প্রোডাক্ট পেজের সাহায্য লিংক", "how_in", "Indonesia Server", "#inView a.pv-help"], ["প্রোডাক্ট পেজের সাহায্য লিংক", "how_uc", "UID Checker", "#ucView a.pv-help"], ["Add Money পেজ", "am_tut", "ভিডিও টিউটোরিয়াল", "a.am-tut"], ["লগইন পেজ", "lg_tg", "Telegram", "a.lg-tg"], ["লগইন পেজ", "lg_help", "সাহায্য লিংক", "a.lg-help"], ["My Account পেজ", "ac_menu", "সাপোর্ট মেনু", "a.ac-mi[data-link]"], ["অন্যান্য", "ac_note", "পেজের নিচের নোটের লিংক", ".notes a[data-link]"]];
+function slotClient(list) {
+  function apply() {
+    list.forEach(function (x) {
+      [].forEach.call(document.querySelectorAll(x[0]), function (a) {
+        if (a.getAttribute('href') !== x[1]) { a.setAttribute('href', x[1]); a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+        a.onclick = null;
+      });
+    });
+  }
+  apply(); setInterval(apply, 1000);
+}
+function slotScript() {
+  const set = config.slinks || {};
+  const list = LINK_SLOTS.filter(function (x) { return set[x[1]]; }).map(function (x) { return [x[3], set[x[1]]]; });
+  return list.length ? '<script>(' + slotClient.toString() + ')(' + JSON.stringify(list).replace(/</g, '\\u003c') + ');</script>' : '';
+}
+function slotView() { return LINK_SLOTS.map(function (x) { return { group: x[0], key: x[1], label: x[2], url: (config.slinks || {})[x[1]] || '', on: (config.hidden || []).indexOf(x[1]) === -1 }; }); }
+
 function applySiteConfig(html) {
+  // অ্যাডমিন যেগুলো বন্ধ রেখেছে সেগুলো দেখাবে না
+  const off = LINK_SLOTS.filter(function (x) { return (config.hidden || []).indexOf(x[1]) !== -1; }).map(function (x) { return x[3]; });
+  if (off.length) html = html.replace(/<\/head>/, function (m) { return '<style>' + off.join(',') + '{display:none!important}</style>' + m; });
+  const slotJs = slotScript();
+  if (slotJs) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, function (m) { return slotJs + m; });
   // হোমের বাটন সারি থেকে YouTube বাদ
   html = html.replace(/<a class="q"[^>]*data-link="youtube-channel"[\s\S]*?<\/a>/, '');
   html = html.replace(/<\/head>/, function (m) { return LOOK_CSS + m; }).replace(/<\/body>(?![\s\S]*<\/body>)/, function (m) { return '<script>(' + lookClient.toString() + ')(' + JSON.stringify(noticeText()).replace(/</g, '\\u003c') + ');</script>' + m; });
@@ -774,6 +801,7 @@ function currentView() {
   return {
     cats: config.cats || DEFAULT_CATS,
     blinks: config.blinks || {},
+    slots: slotView(),
     notice: noticeText(),
     wa: config.wa || '',
     images: images,
@@ -917,6 +945,20 @@ async function handleApi(req, res, pathname) {
     if (req.method === 'POST' && pathname === '/api/admin/notice') {
       const text = String((await readJson(req, 4096)).text || '').trim().slice(0, 300);
       await commit(Object.assign({}, config, { notice: text }), 'Update notice', [], []);
+      return sendJson(res, 200, currentView());
+    }
+
+    if (req.method === 'POST' && pathname === '/api/admin/links') {
+      const body = await readJson(req, 16384), sent = body.links || {}, slinks = {};
+      const hidden = LINK_SLOTS.map(function (x) { return x[1]; }).filter(function (k) { return (body.off || []).indexOf(k) !== -1; });
+      LINK_SLOTS.forEach(function (x) {
+        let url = String(sent[x[1]] || '').trim();
+        if (!url) return;
+        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+        if (!/^https?:\/\/[^\s"'<>]{3,300}$/i.test(url)) throw new Error(x[2] + ': লিংকটা ঠিক নেই');
+        slinks[x[1]] = url;
+      });
+      await commit(Object.assign({}, config, { slinks: slinks, hidden: hidden }), 'Update page links', [], []);
       return sendJson(res, 200, currentView());
     }
 
