@@ -60,6 +60,35 @@
           "price": 1235
         }
       ]
+    },
+    "ff": {
+      "packages": [
+        {
+          "label": "220 FF LIKE- প্রতিদিন 1 আইডিতে একবার",
+          "name": "220 FF LIKE",
+          "price": 15
+        },
+        {
+          "label": "1540 FF LIKE- 7 দিন এ পাবেন",
+          "name": "1540 FF LIKE",
+          "price": 105
+        },
+        {
+          "label": "3300 FF LIKE- 15 দিন এ পাবেন",
+          "name": "3300 FF LIKE",
+          "price": 225
+        },
+        {
+          "label": "6600 FF LIKE- 30 দিন এ পাবেন",
+          "name": "6600 FF LIKE",
+          "price": 450
+        },
+        {
+          "label": "19800 FF LIKE- 90 দিন এ পাবেন",
+          "name": "19800 FF LIKE",
+          "price": 1350
+        }
+      ]
     }
   },
   "texts": null,
