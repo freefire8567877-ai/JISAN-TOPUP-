@@ -12,7 +12,7 @@
       "url": "https://t.me/JisanGamer69"
     },
     {
-      "label": "TG Channel",
+      "label": "Telegram Channel",
       "url": ""
     },
     {
@@ -63,6 +63,7 @@
     }
   },
   "texts": null,
+  "wa": "8801621808564",
   "blinks": {
     "__pop": "https://t.me/jisantopup",
     "default:Banner 1.jpg": "https://t.me/jisantopup",
@@ -101,6 +102,5 @@
         }
       ]
     }
-  ],
-  "wa": "8801621808564"
+  ]
 }
