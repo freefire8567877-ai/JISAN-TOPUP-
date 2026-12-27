@@ -1,5 +1,5 @@
 (function () {
-  function alert(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t.jt); t.jt = setTimeout(function () { t.classList.remove('show'); }, 3500); }
+  function alert(m, ok) { window.jtToast(m, ok); }
   var BUY = '#buyBtn, [id$="Buy"]', user = null, busy = false, S = { pending: ['Pending', '#d97706'], completed: ['Completed', '#16a34a'], cancelled: ['Cancelled (টাকা ফেরত)', '#dc2626'] };
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function api(body) {
@@ -29,7 +29,7 @@
     }
     busy = true; buy.textContent = 'অপেক্ষা করুন...';
     api(Object.assign({ action: 'order' }, order))
-      .then(function (d) { busy = false; var w = document.querySelector('a.wallet'); if (w) w.lastChild.textContent = d.balance + '৳'; alert('অর্ডার সফল হয়েছে'); location.hash = 'my-orders'; show(d); })
+      .then(function (d) { busy = false; var w = document.querySelector('a.wallet'); if (w) w.lastChild.textContent = d.balance + '৳'; alert('অর্ডার সফল হয়েছে!', true); location.hash = 'my-orders'; show(d); })
       .catch(function (x) { busy = false; label(); alert(x.message); });
   }, true);
   function show(d) {

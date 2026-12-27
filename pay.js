@@ -1,6 +1,25 @@
 (function () {
-  function alert(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t.jt); t.jt = setTimeout(function () { t.classList.remove('show'); }, 3500); }
+  // উপরে ডান পাশে বার্তা: ভুল হলে লাল, সফল হলে সবুজ
+  window.jtToast = function (m, ok) {
+    var old = document.getElementById('jtt'); if (old) old.remove();
+    var t = document.createElement('div'); t.id = 'jtt'; t.setAttribute('role', 'alert');
+    t.style.cssText = 'position:fixed;z-index:99999;top:calc(env(safe-area-inset-top,0px) + 14px);right:12px;width:min(78%,330px);box-sizing:border-box;display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:4px;color:#fff;font-size:16px;line-height:1.55;box-shadow:0 8px 24px rgba(0,0,0,.22);background:' + (ok ? 'rgba(22,143,67,.94)' : 'rgba(189,54,47,.9)');
+    t.innerHTML = '<svg viewBox="0 0 24 24" style="width:34px;height:34px;flex:none"><path fill="#fff" d="M12 2l8 3v6c0 5-3.400 9-8 11-4.600-2-8-6-8-11V5z"/><path fill="none" stroke="' + (ok ? '#168f43' : '#bd362f') + '" stroke-width="2.400" stroke-linecap="round" d="' + (ok ? 'M8 12l3 3 5-6' : 'M12 7v6M12 16.500v.100') + '"/></svg><span></span>';
+    t.querySelector('span').textContent = m;
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 4500);
+  };
+  function alert(m, ok) { window.jtToast(m, ok); }
   var instant = null;
+  // ভুল ট্রানজেকশন আইডির লাল সতর্কবার্তা
+  function warn(m) {
+    var old = document.getElementById('payWarn'); if (old) old.remove();
+    var w = document.createElement('div'); w.id = 'payWarn'; w.setAttribute('role', 'alert');
+    w.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:12px;width:calc(100% - 104px);max-width:330px;z-index:4000;display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:4px;background:rgba(189,54,47,.82);color:#fff;font-size:16px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.25)';
+    w.innerHTML = '<svg viewBox="0 0 24 24" style="width:28px;height:28px;flex:none"><path fill="#fff" d="M12 1.5l9 3v7c0 5.500-3.800 9.500-9 11-5.200-1.500-9-5.500-9-11v-7z"/><path stroke="#bd362f" stroke-width="2.6" stroke-linecap="round" d="M12 7v6M12 16.800v.1"/></svg><span></span>';
+    w.querySelector('span').textContent = m; w.onclick = function () { w.remove(); };
+    document.body.appendChild(w); setTimeout(function () { w.remove(); }, 4500);
+  }
   var view = document.getElementById('amView'), data = null, amount = 0, method = '';
   var names = { bkash: 'bKash', nagad: 'Nagad', rocket: 'Rocket', upay: 'উপায়' }, colors = { bkash: '#e2136e', nagad: '#e21b22', rocket: '#8c2a86', upay: '#0d56a3' };
   var box = document.createElement('div');
@@ -30,7 +49,7 @@
       '<div style="width:140px;height:140px;margin:28px auto 12px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center"><img src="Main%20logo.jpg" alt="" style="width:95px;height:120px;object-fit:cover;object-position:left"></div>' +
       '<h2 style="text-align:center;color:#64748b;margin:0 0 28px">JISAN TOPUP</h2>' +
       '<div style="background:#004db3;color:#fff;border-radius:10px;padding:14px;text-align:center;font-weight:700">মোবাইল ব্যাংকিং</div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px">' + ['nagad', 'rocket', 'upay', 'bkash'].filter(function (m) { return !data.numbers['off_' + m]; }).map(function (m) {
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px">' + ['nagad', 'rocket', 'bkash'].filter(function (m) { return !data.numbers['off_' + m]; }).map(function (m) {
         return '<button type="button" data-m="' + m + '" style="height:92px;background:#fff;border:2px solid #e2e8f0;border-radius:10px"><img src="pay-' + m + '.png" alt="' + names[m] + '" style="max-width:100%;max-height:64px"></button>';
       }).join('') + '</div>' +
       '</div>';
@@ -72,7 +91,7 @@
     }
     else if (b.id === 'pCopy') navigator.clipboard.writeText(data.numbers[method]);
     else if (b.id === 'pBack') home();
-    else if (b.id === 'pOk') { b.disabled = true; api({ action: 'add', amount: amount, method: method, trx: el('pTrx').value, order: instant }).then(function (d) { data = d; instant = null; original(true); alert('অনুরোধ জমা হয়েছে। যাচাই হলে ব্যালেন্সে যোগ হবে।'); }).catch(function (x) { b.disabled = false; alert(x.message); }); }
+    else if (b.id === 'pOk') { b.disabled = true; api({ action: 'add', amount: amount, method: method, trx: el('pTrx').value, order: instant }).then(function (d) { var wasInstant = !!instant; data = d; balance(); instant = null; original(true); alert(wasInstant ? 'পেমেন্ট সফল হয়েছে! আপনার অর্ডার গ্রহণ করা হয়েছে।' : 'পেমেন্ট সফল হয়েছে! টাকা আপনার ওয়ালেটে যোগ হয়েছে।', true); }).catch(function (x) { b.disabled = false; warn(x.message); }); }
   };
   // Instant Pay: Add Money পেজ না দেখিয়ে সরাসরি bKash/Nagad বাছাই
   window.jtPay = function (o) { window.jtInstant = o; original(false); box.textContent = 'লোড হচ্ছে...'; location.hash = 'add-money'; };

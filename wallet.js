@@ -39,12 +39,15 @@ async function user(action, token, body, priceOf) {
     if (METHODS.indexOf(method) === -1) throw new Error('পেমেন্ট মাধ্যম বাছাই করুন');
     if ((await val('numbers/off_' + method)) === true) throw new Error('এই পেমেন্ট মাধ্যম এখন বন্ধ আছে');
     if (!/^[A-Z0-9]{6,20}$/.test(trx)) throw new Error('সঠিক ট্রানজেকশন আইডি দিন');
-    if ((await mine()).filter((t) => t.status === 'pending' || (t.status === 'waiting' && Date.now() - t.at < 864e5)).length >= 5) throw new Error('আগের অনুরোধগুলো যাচাই হওয়া পর্যন্ত অপেক্ষা করুন');
+    // ফোনের বটে আসল টাকার SMS না থাকলে কিছুই জমা হয় না, অ্যাডমিনেও যায় না
+    const got = await val('sms/' + trx);
+    if (!got || got.method !== method) throw new Error('ট্রানজেকশন আইডি পাওয়া যায়নি। কয়েক মিনিট পর আবার চেষ্টা করুন।');
+    if (got.amount !== amount) throw new Error('টাকার পরিমাণ মেলেনি। যত টাকা পাঠিয়েছেন ঠিক ততই দিন।');
     const id = ref('topups').push().key;
     const claim = await ref('trx/' + trx).transaction((c) => (c === null ? id : undefined));
     if (!claim.committed) throw new Error('এই ট্রানজেকশন আইডি আগে ব্যবহার হয়েছে');
-    await ref('topups/' + id).set({ uid: u.uid, email: u.email || '', method, amount, trx, status: method === 'upay' ? 'pending' : 'waiting', at: Date.now(), instant });
-    await match(trx); // SMS আগেই এসে থাকলে সাথে সাথে যোগ হবে
+    await ref('topups/' + id).set({ uid: u.uid, email: u.email || '', method, amount, trx, number: got.number || '', status: 'pending', at: Date.now(), instant });
+    await admin({ action: 'approve', id });
   }
   if (action && (await val('users/' + u.uid + '/blocked'))) throw new Error('আপনার অ্যাকাউন্ট বন্ধ আছে, সাপোর্টে যোগাযোগ করুন');
   const myOrders = async () => list((await ref('orders').orderByChild('uid').equalTo(u.uid).once('value')).val());
