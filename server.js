@@ -634,7 +634,7 @@ function applySiteConfig(html) {
 
   if (config.quick) {
     const icons = ['tg', 'grp', 'yt'], keys = ['telegram-channel', 'telegram-group', 'youtube-channel'], small = ['Support', 'Group', 'Channel'];
-    const items = config.quick.map(function (x, i) {
+    const items = config.quick.slice(0, 2).map(function (x, i) {
       return '    <a class="q" href="#" data-link="' + keys[i] + '"><span class="ic"><svg class="f"><use href="#' + icons[i] + '"/></svg></span><span><small>' + small[i] + '</small><b>' + esc(x.label) + '</b></span></a>';
     }).join('\n');
     html = html.replace(/(<div class="quick">)[\s\S]*?(<\/div>)/, function (m, a, b) { return a + '\n' + items + '\n  ' + b; });
