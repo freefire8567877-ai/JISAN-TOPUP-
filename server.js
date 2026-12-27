@@ -589,6 +589,12 @@ function waClient(url) {
 const LOOK_CSS = '<style>.grid .card{background:#fff!important;border:1px solid #c3d4ef!important;border-radius:14px!important;overflow:hidden;box-shadow:0 5px 0 #92add9,0 12px 20px rgba(30,64,175,.10)!important}' +
   '.grid .card .thumb{aspect-ratio:1/1;border-radius:0!important;margin:0!important}.grid .card p{color:#1e293b!important;text-transform:none!important;font-weight:600!important;font-size:13px!important;min-height:58px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px!important;margin:0!important;line-height:1.35}' +
   '.sec h2,.sec h2 em{background:none!important;-webkit-text-fill-color:currentColor!important;color:#0f172a!important;font-style:normal;font-weight:800}.sec h2 em b{color:#1d4ed8;-webkit-text-fill-color:#1d4ed8}' +
+  '#homeView .wrap,main.wrap{padding-left:8px!important;padding-right:8px!important}header .wrap.hd{padding:0 14px!important;height:76px}header .logo{height:58px!important}header .wallet{height:44px;padding:0 20px 0 16px;font-size:17px}header .avatar{width:48px;height:48px}' +
+  '.grid{gap:11px!important;padding:0 7px}.sec{margin:28px 7px 16px!important}.sec h2{font-size:23px!important}.grid .card p{font-size:13.5px!important;min-height:64px}' +
+  '.hero{margin-top:12px!important;border:0!important;box-shadow:none!important;border-radius:10px!important;background:#fff!important;clip-path:inset(0 round 10px)}.hero .slide{aspect-ratio:2/1;min-height:0;border-radius:10px}#dots{position:static!important;display:flex;justify-content:center;gap:9px;margin:13px 0 6px}#dots i{width:12px!important;height:4px;border-radius:1px;background:#8b93a5!important;box-shadow:none!important}#dots i.on{background:#0f172a!important}' +
+  '.grid .card{border-radius:12px!important}.grid .card p{min-height:46px!important;font-weight:500!important;font-size:13px!important;padding:5px 4px!important}.sec h2{font-family:Roboto,Inter,system-ui,sans-serif;letter-spacing:-.6px;text-transform:uppercase}#ntc{box-shadow:0 2px 8px rgba(15,23,42,.06)}#ntc .t{letter-spacing:.6px}' +
+  '.quick{grid-template-columns:1fr 1fr!important;gap:10px!important}.quick .q{justify-content:flex-start;gap:12px;padding:12px 14px;border:0;border-radius:10px;background:linear-gradient(100deg,#1250bd,#2563c9)!important;color:#fff!important;box-shadow:0 6px 12px rgba(18,80,189,.25)}.quick .q .ic{width:36px;height:36px;background:#fff!important;color:#1250bd!important;font-size:18px}.quick .q small{display:block!important;font-size:11px;opacity:.75;text-transform:uppercase}.quick .q b{font-size:15px}.quick .q:nth-child(3):last-child{grid-column:1/-1}' +
+  '.nav{width:100%!important;max-width:none!important;left:0!important;transform:none!important;-webkit-transform:none!important;bottom:0!important;border-radius:22px 22px 0 0!important;height:calc(72px + env(safe-area-inset-bottom,0px))!important;padding-bottom:env(safe-area-inset-bottom,0px)}.nav a{font-size:12px!important}.nav a svg{font-size:26px!important}' +
   '#ntc{display:flex;align-items:center;margin:0 0 12px;background:#fff;color:#1e293b;border:1px solid #dbe3f0;border-radius:12px;overflow:hidden;height:46px}#ntc .t{align-self:stretch;display:flex;align-items:center;gap:8px;padding:0 14px;background:#1250bd;color:#fff;font-weight:700}#ntc .t i{width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.3)}' +
   '#ntc .m{flex:1;overflow:hidden;white-space:nowrap}#ntc .m span{display:inline-block;padding-left:100%;animation:ntc linear infinite}@keyframes ntc{to{transform:translateX(-100%)}}#ntc button{margin:0 6px;width:32px;height:32px;flex:none;border:0;border-radius:50%;background:#1250bd;color:#fff;font-size:18px}</style>';
 function lookClient(text) {
@@ -596,7 +602,8 @@ function lookClient(text) {
     var w = em.textContent.trim().split(/\s+/); if (w.length < 2) return;
     var last = document.createElement('b'); last.textContent = w.pop(); em.textContent = w.join(' ') + ' '; em.appendChild(last);
   });
-  var sl = document.querySelector('.slider') || (document.getElementById('track') || {}).parentNode;
+  var sl = document.getElementById('heroSlider'), dots = document.getElementById('dots');
+  if (sl && dots) sl.parentNode.insertBefore(dots, sl.nextSibling);
   if (!text || !sl) return;
   var n = document.createElement('div'); n.id = 'ntc';
   n.innerHTML = '<div class="t"><i></i>NOTICE</div><div class="m"><span></span></div><button type="button" aria-label="Close">×</button>';
@@ -608,6 +615,8 @@ const DEFAULT_NOTICE = 'JISAN TOPUP-এ আপনাকে স্বাগতম
 function noticeText() { return config.notice === undefined ? DEFAULT_NOTICE : config.notice; }
 
 function applySiteConfig(html) {
+  // হোমের বাটন সারি থেকে YouTube বাদ
+  html = html.replace(/<a class="q"[^>]*data-link="youtube-channel"[\s\S]*?<\/a>/, '');
   html = html.replace(/<\/head>/, function (m) { return LOOK_CSS + m; }).replace(/<\/body>(?![\s\S]*<\/body>)/, function (m) { return '<script>(' + lookClient.toString() + ')(' + JSON.stringify(noticeText()).replace(/</g, '\\u003c') + ');</script>' + m; });
   if (config.wa) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, function (m) { return '<script>(' + waClient.toString() + ')("https://wa.me/' + config.wa + '");</script>' + m; });
   html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, function (m) { return linkScript() + m; });
