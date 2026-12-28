@@ -1148,6 +1148,7 @@ async function handleApi(req, res, pathname) {
 }
 
 const server = http.createServer((req, res) => {
+  if (req.url === '/health') { res.writeHead(200); return res.end('OK'); }
   ready.then(function () { handle(req, res); }).catch(function () {
     try { res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('500 Internal Server Error'); } catch (e) {}
   });
