@@ -38,7 +38,8 @@ async function place(uid, email, item, player, manual) {
   if (!r.committed || r.snapshot.val() === null) throw new Error('ব্যালেন্স যথেষ্ট নেই, Add Money করুন');
   const id = ref('orders').push().key;
   try { const no = (await ref('order_counter').transaction((n) => (n || 100000) + 1)).snapshot.val();
-    await ref('orders/' + id).set({ no, uid, email, product: item.product, pack: item.pack, price: item.price, player, status: 'pending', at: Date.now() }); }
+    const who = (await val('users/' + uid)) || {};
+    await ref('orders/' + id).set({ name: who.name || '', photo: who.photo || '', no, uid, email, product: item.product, pack: item.pack, price: item.price, player, status: 'pending', at: Date.now() }); }
   catch (e) { await ref('wallet/' + uid).transaction((b) => (b || 0) + item.price); throw e; }
   if (!manual) autoLike(id, item, player).catch((e) => console.log('auto like:', e.message));
   return id;
@@ -90,6 +91,7 @@ async function user(action, token, body, priceOf) {
   }
   const orders = await myOrders(), good = orders.filter((o) => o.status !== 'cancelled');
   const sum = (a) => a.reduce((n, o) => n + o.price, 0);
+  if (u.picture && me.photo !== u.picture) await ref('users/' + u.uid + '/photo').set(u.picture);
   return { orders: good.length, spent: sum(good), weekly: sum(good.filter((o) => Date.now() - o.at < 7 * 864e5)), orderList: orders.slice(0, 30), pin: me.pin, balance: (await val('wallet/' + u.uid)) || 0, numbers: (await val('numbers')) || {}, history: await mine() };
 }
 
@@ -211,4 +213,13 @@ async function sms(body) {
   await match(p.trx);
   return { ok: true };
 }
-module.exports = { user, admin: panel, sms };
+// হোম পেজের "সর্বশেষ অর্ডার": শুধু নাম, ছবি, প্যাকেজ, দাম আর অবস্থা (ইমেইল বা Player ID নয়)
+let cache = null, cachedAt = 0;
+async function recent() {
+  if (cache && Date.now() - cachedAt < 15000) return cache;
+  cache = list(await val('orders')).filter((o) => o.status !== 'cancelled').slice(0, 5)
+    .map((o) => ({ name: o.name || 'Customer', photo: o.photo || '', pack: o.pack, price: o.price, done: o.status === 'completed' }));
+  cachedAt = Date.now();
+  return cache;
+}
+module.exports = { user, admin: panel, sms, recent };

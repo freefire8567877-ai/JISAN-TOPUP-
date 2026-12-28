@@ -200,6 +200,7 @@ function sanitizeCats(list) {
 }
 function catImages(cfg) {
   const out = [];
+  ((cfg && cfg.help) || []).forEach(function (h) { if (h.img) out.push(h.img); });
   ((cfg && cfg.cats) || []).forEach(function (c) { (c.items || []).forEach(function (i) { if (i.img) out.push(i.img); }); });
   return out;
 }
@@ -294,6 +295,7 @@ function loadLocal() {
     if (/^\d{10,15}$/.test(j.wa || '')) config.wa = j.wa;
     if (typeof j.notice === 'string') config.notice = j.notice;
     if (Array.isArray(j.hidden)) config.hidden = j.hidden;
+    if (Array.isArray(j.help)) config.help = j.help;
     if (j.slinks && typeof j.slinks === 'object') config.slinks = j.slinks;
     if (j.blinks && typeof j.blinks === 'object') config.blinks = j.blinks;
     if (Array.isArray(j.cats)) { try { config.cats = sanitizeCats(j.cats); } catch (e) {} }
@@ -636,7 +638,31 @@ function slotScript() {
 }
 function slotView() { return LINK_SLOTS.map(function (x) { return { group: x[0], key: x[1], label: x[2], url: (config.slinks || {})[x[1]] || '', on: (config.hidden || []).indexOf(x[1]) === -1 }; }); }
 
+const DEFAULT_HELP = [{ name: 'HelpLine', url: '', img: '' }, { name: 'Customer Helpline', url: '', img: '' }];
+function helpCards() { return config.help || DEFAULT_HELP; }
+function homeExtraClient(cards) {
+  var hero = document.getElementById('heroSlider'); if (!hero) return;
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var box = document.createElement('div');
+  box.innerHTML = '<div class="sec"><h2><em>CUSTOMERS <b>SUPPORT</b></em></h2></div><div class="grid">' + cards.map(function (c) {
+    return '<a class="card" target="_blank" rel="noopener" href="' + esc(c.url || 'https://t.me/jisantopup') + '"><div class="thumb">' + (c.img ? '<img src="/uploads/' + esc(c.img) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : '<div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:52px">🎧</div>') + '</div><p>' + esc(c.name) + '</p></a>';
+  }).join('') + '</div><div id="ro" hidden style="background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:18px;margin:22px 2px 12px;overflow:hidden"><div style="padding:16px;border-bottom:1px solid #e2e8f0"><b style="font-size:20px">Recent Orders</b><br><span style="color:#16a34a;font-weight:700">● Live</span></div><div></div></div>';
+  hero.parentNode.appendChild(box);
+  function load() {
+    fetch('/api/recent', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (list) {
+      var ro = box.querySelector('#ro'); ro.hidden = !list.length;
+      ro.lastChild.innerHTML = list.map(function (o) {
+        var av = 'width:44px;height:44px;border-radius:50%;flex:none;object-fit:cover';
+        return '<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #eef2f7">' + (/^https:\/\//.test(o.photo) ? '<img referrerpolicy="no-referrer" src="' + esc(o.photo) + '" alt="" style="' + av + '">' : '<span style="' + av + ';display:flex;align-items:center;justify-content:center;background:#4338ca;color:#fff;font-weight:700">' + esc(o.name.charAt(0).toUpperCase()) + '</span>') +
+          '<span style="flex:1;min-width:0"><b>' + esc(o.name) + '</b><br><small style="color:#64748b">' + esc(o.pack) + ' - ৳' + Number(o.price) + '</small></span><span style="padding:7px 12px;border-radius:99px;font-size:13px;font-weight:700;' + (o.done ? 'background:#dcfce7;color:#15803d">✓ Done' : 'background:#fef3c7;color:#b45309">Pending') + '</span></div>';
+      }).join('');
+    }).catch(function () {});
+  }
+  load(); setInterval(load, 30000);
+}
+
 function applySiteConfig(html) {
+  html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, function (m) { return '<script>(' + homeExtraClient.toString() + ')(' + JSON.stringify(helpCards()).replace(/</g, '\\u003c') + ');</script>' + m; });
   // অ্যাডমিন যেগুলো বন্ধ রেখেছে সেগুলো দেখাবে না
   const off = LINK_SLOTS.filter(function (x) { return (config.hidden || []).indexOf(x[1]) !== -1; }).map(function (x) { return x[3]; });
   if (off.length) html = html.replace(/<\/head>/, function (m) { return '<style>' + off.join(',') + '{display:none!important}</style>' + m; });
@@ -801,6 +827,7 @@ function currentView() {
   return {
     cats: config.cats || DEFAULT_CATS,
     blinks: config.blinks || {},
+    help: helpCards(),
     slots: slotView(),
     notice: noticeText(),
     wa: config.wa || '',
@@ -849,6 +876,10 @@ async function handleApi(req, res, pathname) {
       const from = new URL(req.url, 'http://x').searchParams.get('from');
       try { return sendJson(res, 200, await require('./wallet').sms({ from: from, text: Buffer.concat(chunks).toString('utf8') })); }
       catch (e) { return sendJson(res, 400, { error: e.message }); }
+    }
+
+    if (req.method === 'GET' && pathname === '/api/recent') {
+      try { return sendJson(res, 200, await require('./wallet').recent()); } catch (e) { return sendJson(res, 200, []); }
     }
 
     if (req.method === 'POST' && pathname === '/api/wallet') {
@@ -945,6 +976,27 @@ async function handleApi(req, res, pathname) {
     if (req.method === 'POST' && pathname === '/api/admin/notice') {
       const text = String((await readJson(req, 4096)).text || '').trim().slice(0, 300);
       await commit(Object.assign({}, config, { notice: text }), 'Update notice', [], []);
+      return sendJson(res, 200, currentView());
+    }
+
+    if (req.method === 'POST' && pathname === '/api/admin/helpcards') {
+      const sent = (await readJson(req, 12 * 1024 * 1024)).cards || [], known = catImages(config), add = [];
+      const cards = [0, 1].map(function (i) {
+        const c = sent[i] || {};
+        let url = String(c.url || '').trim(), img = known.indexOf(c.img) !== -1 ? c.img : '';
+        if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+        if (url && !/^https?:\/\/[^\s"'<>]{3,300}$/i.test(url)) throw new Error('লিংকটা ঠিক নেই');
+        if (c.dataUrl) {
+          const m = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(c.dataUrl));
+          const buf = m && Buffer.from(m[2], 'base64');
+          const ext = buf && buf.length <= MAX_UPLOAD_BYTES && detectImage(buf);
+          if (!ext) throw new Error('ছবিটা ঠিক নেই বা ৩MB এর বেশি');
+          img = 'help-' + Date.now() + '-' + i + '.' + ext; add.push({ name: img, buf: buf });
+        }
+        return { name: String(c.name || '').trim().slice(0, 40) || DEFAULT_HELP[i].name, url: url, img: img };
+      });
+      const next = Object.assign({}, config, { help: cards }), keep = catImages(next);
+      await commit(next, 'Update support cards', add, known.filter(function (n) { return keep.indexOf(n) === -1; }));
       return sendJson(res, 200, currentView());
     }
 
