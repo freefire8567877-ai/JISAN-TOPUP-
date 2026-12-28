@@ -93,6 +93,12 @@
   },
   "texts": null,
   "wa": "8801621808564",
+  "hidden": [
+    "fab_yt"
+  ],
+  "slinks": {
+    "guest_tut": "https://youtube.com/@2kjisangamer"
+  },
   "blinks": {
     "__pop": "https://t.me/jisantopup",
     "default:Banner 1.jpg": "https://t.me/jisantopup",
@@ -132,10 +138,16 @@
       ]
     }
   ],
-  "slinks": {
-    "guest_tut": "https://youtube.com/@2kjisangamer"
-  },
-  "hidden": [
-    "fab_yt"
+  "help": [
+    {
+      "name": "HelpLine",
+      "url": "",
+      "img": "help-1798487643259-0.jpg"
+    },
+    {
+      "name": "Customer Helpline",
+      "url": "",
+      "img": "help-1798487643259-1.jpg"
+    }
   ]
 }
