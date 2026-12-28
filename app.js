@@ -28,21 +28,21 @@
   addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); prompt = e; if (onReady) onReady(); });
   if (installed || sessionStorage.getItem('jt_noapp')) return;
   var card = document.createElement('div');
-  card.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;z-index:60;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 24px rgba(15,23,42,.2)';
-  card.innerHTML = '<img src="/app-icon-192.png" alt="" style="width:36px;height:36px;border-radius:9px;flex:none"><b style="flex:1;font-size:13px;line-height:1.3">JISAN TOPUP অ্যাপ</b>' +
-    '<a id="appGet" href="#install" style="flex:none;padding:9px 14px;border-radius:9px;background:#0a0a8f;color:#fff;font-weight:700;font-size:13px">ইনস্টল</a><button type="button" data-x aria-label="Close" style="flex:none;width:30px;height:30px;border:0;background:none;color:#64748b;font-size:20px">×</button>';
+  card.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);width:max-content;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 20px);z-index:60;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 24px rgba(15,23,42,.2)';
+  card.innerHTML = '<img src="/app-icon-192.png" alt="" style="width:36px;height:36px;border-radius:9px;flex:none"><b style="font-size:13px;white-space:nowrap">JISAN TOPUP</b>' +
+    '<a id="appGet" href="#install" style="flex:none;padding:9px 14px;border-radius:9px;background:#0a0a8f;color:#fff;font-weight:700;font-size:13px">Install</a><button type="button" data-x aria-label="Close" style="flex:none;width:30px;height:30px;border:0;background:none;color:#64748b;font-size:20px">×</button>';
   addEventListener('appinstalled', function () { card.remove(); });
   card.addEventListener('click', function (e) {
     if (e.target.closest('[data-x]')) { sessionStorage.setItem('jt_noapp', '1'); return card.remove(); }
     var a = e.target.closest('#appGet'); if (!a || a.getAttribute('href') !== '#install') return; // APK লিংক থাকলে সেটাই খুলবে
     e.preventDefault();
-    var manual = function () { onReady = null; a.textContent = 'ইনস্টল'; alert('Chrome-এর মেনু (⋮) থেকে "Add to Home screen" বা "Install app" চাপুন।'); };
+    var manual = function () { onReady = null; a.textContent = 'Install'; alert('Chrome-এর মেনু (⋮) থেকে "Add to Home screen" বা "Install app" চাপুন।'); };
     var run = function () { onReady = null; prompt.prompt(); prompt = null; card.remove(); };
     if (prompt) return run();
     // Chrome তৈরি না হওয়া পর্যন্ত একটু অপেক্ষা; তৈরি হলে বাটনে আরেক চাপ লাগবে
-    a.textContent = 'প্রস্তুত হচ্ছে...';
+    a.textContent = 'Wait...';
     var wait = setTimeout(manual, 5000);
-    onReady = function () { clearTimeout(wait); onReady = null; a.textContent = 'এখন চাপুন'; };
+    onReady = function () { clearTimeout(wait); onReady = null; a.textContent = 'Tap again'; };
   });
   setTimeout(function () { document.body.appendChild(card); }, 2500);
 })();
