@@ -132,7 +132,9 @@
       ]
     }
   ],
-  "slinks": {},
+  "slinks": {
+    "guest_tut": "https://youtube.com/@2kjisangamer"
+  },
   "hidden": [
     "fab_yt"
   ]
