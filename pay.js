@@ -4,7 +4,7 @@
     var old = document.getElementById('jtt'); if (old) old.remove();
     var t = document.createElement('div'); t.id = 'jtt'; t.setAttribute('role', 'alert');
     t.style.cssText = 'position:fixed;z-index:99999;top:calc(env(safe-area-inset-top,0px) + 14px);right:12px;width:min(78%,330px);box-sizing:border-box;display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:4px;color:#fff;font-size:16px;line-height:1.55;box-shadow:0 8px 24px rgba(0,0,0,.22);background:' + (ok ? 'rgba(22,143,67,.94)' : 'rgba(189,54,47,.9)');
-    t.innerHTML = '<svg viewBox="0 0 24 24" style="width:34px;height:34px;flex:none"><path fill="#fff" d="M12 2l8 3v6c0 5-3.400 9-8 11-4.600-2-8-6-8-11V5z"/><path fill="none" stroke="' + (ok ? '#168f43' : '#bd362f') + '" stroke-width="2.400" stroke-linecap="round" d="' + (ok ? 'M8 12l3 3 5-6' : 'M12 7v6M12 16.500v.100') + '"/></svg><span></span>';
+    t.innerHTML = '<svg viewBox="0 0 24 24" style="width:34px;height:34px;flex:none">' + (ok ? '<circle cx="12" cy="12" r="10" fill="#fff"/>' : '<path fill="#fff" d="M12 2l8 3v6c0 5-3.400 9-8 11-4.600-2-8-6-8-11V5z"/>') + '<path fill="none" stroke="' + (ok ? '#168f43' : '#bd362f') + '" stroke-width="2.400" stroke-linecap="round" d="' + (ok ? 'M8 12l3 3 5-6' : 'M12 7v6M12 16.500v.100') + '"/></svg><span></span>';
     t.querySelector('span').textContent = m;
     document.body.appendChild(t);
     setTimeout(function () { t.remove(); }, 4500);
