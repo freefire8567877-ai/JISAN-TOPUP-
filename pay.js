@@ -69,6 +69,11 @@
       steps.map(function (t) { return '<div style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.15);line-height:1.7">• ' + t + '</div>'; }).join('') + '</div>' +
       '<button type="button" id="pOk" style="' + btn + '#b00020">ভেরিফাই</button>' + (data.numbers.video ? '<a id="pVideo" href="' + esc(data.numbers.video) + '" target="_blank" rel="noopener" style="' + btn + '#2563eb;display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-top:10px">▶ কীভাবে টাকা যোগ করবেন, ভিডিও দেখুন</a>' : '');
   }
+  function copy(text) {
+    var done = function () { alert('Copy Successfully!', true); };
+    var old = function () { var i = document.createElement('textarea'); i.value = text; document.body.appendChild(i); i.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} i.remove(); if (ok) done(); else alert('কপি হয়নি, নম্বরটা হাতে লিখুন'); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, old); else old();
+  }
   function load() {
     original(!(window.jtInstant || instant)); document.getElementById('amLg').style.display = 'none'; document.getElementById('amGoTx').textContent = 'Add Money Securely';
     return api().then(function (d) { data = d; balance(); document.getElementById('amBal').textContent = d.balance; });
@@ -89,7 +94,7 @@
       method = b.dataset.m;
       pay();
     }
-    else if (b.id === 'pCopy') navigator.clipboard.writeText(data.numbers[method]);
+    else if (b.id === 'pCopy') copy(data.numbers[method]);
     else if (b.id === 'pBack') home();
     else if (b.id === 'pOk') { b.disabled = true; api({ action: 'add', amount: amount, method: method, trx: el('pTrx').value, order: instant }).then(function (d) { var wasInstant = !!instant; data = d; balance(); instant = null; original(true); alert(wasInstant ? 'পেমেন্ট সফল হয়েছে! আপনার অর্ডার গ্রহণ করা হয়েছে।' : 'পেমেন্ট সফল হয়েছে! টাকা আপনার ওয়ালেটে যোগ হয়েছে।', true); }).catch(function (x) { b.disabled = false; warn(x.message); }); }
   };
