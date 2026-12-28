@@ -242,6 +242,9 @@ main.sm{max-width:520px;padding:0}
 .g2 .lb{margin-top:0!important}
 .rl-row .ta{min-height:72px;background:#fff}
 .bn-row{background:#f6f9ff}
+.s-wrap{padding:0 8px}.s-hd{height:76px}.s-ntc{display:flex;align-items:center;gap:10px;height:36px;margin-top:8px;background:#fff;color:#1e293b;border:1px solid #dbe3f0;border-radius:12px;overflow:hidden;font-size:14px}.s-ntc b{align-self:stretch;display:flex;align-items:center;padding:0 11px;background:#1250bd;color:#fff;font-size:13px}.s-ntc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:36px}
+.s-hero{aspect-ratio:2/1;height:auto;border:0;box-shadow:none;border-radius:10px;margin:8px -2px 0}.s-quick{grid-template-columns:1fr 1fr;gap:10px}.s-quick .s-q{justify-content:flex-start;gap:12px;padding:12px 14px;border:0;border-radius:10px;background:linear-gradient(100deg,#1250bd,#2563c9);color:#fff}.s-quick .s-q b{font-size:15px;color:#fff}.s-quick .s-ic{width:36px;height:36px;background:#fff;color:#1250bd}
+.s-sec{margin:28px 7px 16px}.s-sec h3{color:#0f172a;text-transform:uppercase;font-family:Roboto,Inter,system-ui,sans-serif;letter-spacing:-.6px}.s-sec h3 b{color:#1d4ed8}.s-grid{gap:11px;padding:0 7px}.s-card{border:1px solid #c3d4ef;border-radius:12px;box-shadow:0 5px 0 #92add9,0 12px 20px rgba(30,64,175,.1)}.s-card .cl{min-height:46px;font-weight:500;font-size:13px;color:#1e293b;text-transform:none}
 </style>
 </head>
 <body>
@@ -531,18 +534,18 @@ function drawSite(){
      '<div class="ed s-logo"><img src="'+esc(logo)+'" alt="">'+pen('Edit logo','logo')+'</div>'+
      '<div class="s-hr"><span class="s-wl">0৳</span><span class="s-av"></span></div>'+
      '</div></div>';
-  h+='<div class="s-wrap">'+
+  h+='<div class="s-wrap">'+(c.notice?'<div class="ed"><div class="s-ntc" data-edit="notice"><b>● NOTICE</b><span>'+esc(c.notice)+'</span></div>'+pen('Edit notice','notice',true)+'</div>':'')+
      '<div class="ed hero-ed"><section class="s-hero"><img id="sHeroImg" src="'+esc(bn[prevIdx].src)+'" alt="">'+
        '<div class="s-dots">'+bn.map(function(b,i){return '<i data-i="'+i+'" class="'+(i===prevIdx?'on':'')+'"></i>'}).join('')+'</div></section>'+
        pen('Edit banner','banners',true)+'</div>'+
      '<div class="s-quick">'+q.slice(0,2).map(function(x,i){
         return '<div class="ed"><span class="s-q"><span class="s-ic">'+svgi(QICON[i],1)+'</span><b>'+esc(x.label)+'</b></span>'+pen('Edit '+QNAME[i],'q'+i)+'</div>';
      }).join('')+'</div>'+
-     c.cats.map(function(k){return '<div class="s-sec"><i></i><h3>'+esc(k.title)+'</h3></div><div class="s-grid">'+k.items.map(function(it){return '<div class="ed"><div class="s-card" data-edit="cats"><div class="im"><img src="'+esc(it.img?'/uploads/'+it.img:logo)+'" alt=""'+(it.img?'':' style="object-fit:contain"')+'></div><div class="cl">'+esc(it.name)+'</div></div></div>'}).join('')+'</div>'}).join('')+
-      '<button type="button" class="btn block" data-edit="pay" style="margin-top:12px">পেমেন্ট সেটিংস</button>'+
+     c.cats.map(function(k){return '<div class="s-sec"><i></i><h3>'+esc(k.title)+'</h3></div><div class="s-grid">'+k.items.map(function(it){return '<div class="ed"><div class="s-card" data-edit="cats"><div class="im"><img src="'+esc(it.img?'/uploads/'+it.img:logo)+'" alt=""'+(it.img?'':' style="object-fit:contain"')+'></div><div class="cl">'+esc(it.name)+'</div></div>'+pen('Edit '+it.name,'cats',true)+'</div>'}).join('')+'</div>'}).join('')+
       '<button type="button" class="btn block" data-edit="cats" style="margin-top:12px">+ ক্যাটাগরি যোগ / এডিট করুন</button>'+
       sec('sec1')+'<div class="s-grid">'+top.map(pc).join('')+'</div>'+
      sec('sec2')+'<div class="s-grid">'+uc.map(pc).join('')+'</div>'+
+     '<div class="s-sec"><i></i><h3>CUSTOMERS SUPPORT</h3></div><div class="s-grid">'+(c.help||[]).map(function(x){return '<div class="ed"><div class="s-card" data-edit="help"><div class="im">'+(x.img?'<img src="/uploads/'+esc(x.img)+'" alt="">':'<div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:44px;background:#fff">🎧</div>')+'</div><div class="cl">'+esc(x.name)+'</div></div>'+pen('Edit '+x.name,'help',true)+'</div>'}).join('')+'</div>'+
      '<div class="s-sec"><i></i><h3>POPUP</h3></div>'+
      '<div class="ed"><div class="s-pop"><img src="'+esc(I.pop.src||I.pop.def)+'" alt=""><p>'+esc(tv('pop')).replace(/\n/g,'<br>')+'</p><span class="pcl">CLOSE</span></div>'+pen('Edit popup','pop',true)+'</div>'+
      '<div class="s-ft">'+
@@ -559,7 +562,7 @@ function drawSite(){
   siteRoot.querySelectorAll('[data-edit]').forEach(function(b){
     b.onclick=function(){
       var k=b.dataset.edit;
-      if(k==='pay')editPay();else if(k==='cats')editCats();else if(k==='logo')editLogo();else if(k==='banners')editBanners();else if(k==='pop')editPop();
+      if(k==='help'||k==='notice')window.AP.go(k==='help'?'Help Cards':'Notice');else if(k==='pay')editPay();else if(k==='cats')editCats();else if(k==='logo')editLogo();else if(k==='banners')editBanners();else if(k==='pop')editPop();
       else if(k.indexOf('p:')===0)editProduct(k.slice(2));else if(k.indexOf('t:')===0)editText(k.slice(2));
       else editQuick(parseInt(k.slice(1),10));
     };

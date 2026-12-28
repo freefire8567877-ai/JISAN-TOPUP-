@@ -1,4 +1,5 @@
 (function () {
+  var AP_go;
   var css = document.createElement('style');
   css.textContent = '.s-hd{padding-left:52px!important}#apBtn{position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:900;width:40px;height:44px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:28px;box-shadow:0 8px 20px rgba(37,99,235,.4)}' +
     '#ap{position:fixed;inset:0;z-index:950;background:#eef2f8;color:#0f172a;display:none;flex-direction:column;font-size:14px}#ap.on{display:flex}.apH{display:flex;align-items:center;gap:12px;padding:12px;background:#fff;border-bottom:1px solid #e2e8f0;font-weight:800;font-size:18px}.apH button{border:1px solid #e2e8f0;background:#fff;border-radius:12px;width:42px;height:42px;font-size:22px;color:#0f172a}' +
@@ -123,7 +124,11 @@
     AP.api('/api/admin/pay', body).then(function () { AP.toast('হয়ে গেছে', 'ok'); return load(); }).catch(function (x) { AP.toast(x.message, 'bad'); t.disabled = false; });
   };
   main.oninput = function (ev) { if (ev.target.hasAttribute('data-find')) { find = ev.target.value; draw(); var i = main.querySelector('[data-find]'); i.focus(); i.setSelectionRange(find.length, find.length); } };
+  AP_go = function (p) { ap.classList.add('on'); side.classList.remove('on'); page = p; draw(); load(); };
   setInterval(function () {
+    if (window.AP) AP.go = AP_go;
+    // সাইটের মতো শিরোনামের শেষ শব্দ নীল
+    [].forEach.call(document.querySelectorAll('.s-sec h3'), function (h) { var w = h.textContent.trim().split(/\s+/); if (h.querySelector('b') || w.length < 2) return; var b = document.createElement('b'); b.textContent = w.pop(); h.textContent = w.join(' ') + ' '; h.appendChild(b); });
     var ready = window.AP && AP.state.cfg, sh = document.getElementById('sheet');
     // লগইনের পর প্রথমেই ড্যাশবোর্ড
     if (ready && !opened) { opened = true; ap.classList.add('on'); draw(); load(); }
