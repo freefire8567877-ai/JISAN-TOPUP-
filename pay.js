@@ -46,7 +46,7 @@
     original(false); method = '';
     box.innerHTML = '<div style="position:fixed;inset:0;z-index:2000;overflow:auto;background:#f3f7fd;color:#0f172a;padding:20px 24px 30px">' +
       '<div style="' + card + ';display:flex;justify-content:space-between"><button type="button" id="pHome" aria-label="Home" style="border:0;background:none;font-size:26px;color:#64748b">⌂</button><button type="button" id="pMain" aria-label="Close" style="border:0;background:none;font-size:30px;color:#64748b">×</button></div>' +
-      '<div style="width:140px;height:140px;margin:28px auto 12px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center"><img src="Main%20logo.jpg" alt="" style="width:95px;height:120px;object-fit:cover;object-position:left"></div>' +
+      '<div style="width:140px;height:140px;margin:28px auto 12px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center"><img src="/jisan-app-512.png" alt="JISAN TOPUP" style="width:120px;height:120px;object-fit:contain"></div>' +
       '<h2 style="text-align:center;color:#64748b;margin:0 0 28px">JISAN TOPUP</h2>' +
       '<div style="background:#004db3;color:#fff;border-radius:10px;padding:14px;text-align:center;font-weight:700">মোবাইল ব্যাংকিং</div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px">' + ['nagad', 'rocket', 'bkash'].filter(function (m) { return !data.numbers['off_' + m]; }).map(function (m) {
@@ -63,7 +63,7 @@
       'এই নম্বরে টাকা পাঠান। ' + y(num) + '<br><button type="button" id="pCopy" style="border:0;border-radius:8px;padding:8px 16px;margin-top:6px;background:rgba(0,0,0,.25);color:#fff;font-weight:700">📋 কপি</button>',
       'টাকার পরিমাণঃ ' + y(amount), 'নিশ্চিত করে এখন আপনার ' + n + ' PIN লিখুন।', 'টাকা পাঠান এবং ট্রানজ্যাকশন আইডি কপি করুন।', 'ট্রানজ্যাকশন আইডি লিখে ভেরিফাই চাপুন।'];
     box.innerHTML = '<div style="' + white + ';justify-content:center"><img src="pay-' + method + '.png" alt="' + n + '" style="height:48px"></div>' +
-      '<div style="' + white + '"><img src="Main%20logo.jpg" alt="" style="height:44px"><b>Payment</b></div>' +
+      '<div style="' + white + '"><img src="/jisan-app-192.png" alt="" style="width:52px;height:52px"><b>Payment</b></div>' +
       '<div style="' + white + ';font-size:22px"><b>৳ ' + amount + '</b></div>' +
       '<div style="background:' + c + ';color:#fff;border-radius:16px;padding:18px;margin-bottom:14px"><h3 style="text-align:center;margin:0">ট্রানজেকশন আইডি দিন</h3><input id="pTrx" placeholder="ট্রানজেকশন আইডি দিন" style="' + inp + ';background:#fff;color:#0f172a">' +
       steps.map(function (t) { return '<div style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.15);line-height:1.7">• ' + t + '</div>'; }).join('') + '</div>' +

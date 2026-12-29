@@ -29,7 +29,7 @@
   if (installed || sessionStorage.getItem('jt_noapp')) return;
   var card = document.createElement('div');
   card.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);width:max-content;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 20px);z-index:60;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 24px rgba(15,23,42,.2)';
-  card.innerHTML = '<img src="/app-icon-192.png" alt="" style="width:36px;height:36px;border-radius:9px;flex:none"><b style="font-size:13px;white-space:nowrap">JISAN TOPUP</b>' +
+  card.innerHTML = '<img src="/jisan-app-192.png" alt="" style="width:36px;height:36px;border-radius:9px;flex:none"><b style="font-size:13px;white-space:nowrap">JISAN TOPUP</b>' +
     '<a id="appGet" href="#install" style="flex:none;padding:9px 14px;border-radius:9px;background:#0a0a8f;color:#fff;font-weight:700;font-size:13px">Install</a><button type="button" data-x aria-label="Close" style="flex:none;width:30px;height:30px;border:0;background:none;color:#64748b;font-size:20px">×</button>';
   addEventListener('appinstalled', function () { card.remove(); });
   card.addEventListener('click', function (e) {
