@@ -48,7 +48,7 @@
   // চাপলে কোথাও যায় না এমন বক্স হালকা উপরে উঠবে
   document.addEventListener('click', function (e) {
     if (e.target.closest('a,button,input,select,textarea,label,[role="button"],[data-open]')) return;
-    var box = e.target.closest('.rk-row,.pf-row,.pf,.pv-hero,.pv-box,.tile,.rc');
+    var box = e.target.closest('#orView .or-root>div,.or-card,.or-empty,.rk-row,.pf-row,.pf,.pv-hero,.pv-box,.tile,.rc');
     if (box && box.animate) box.animate([{ translate: '0 0' }, { translate: '0 -9px', offset: 0.4 }, { translate: '0 0' }], { duration: 450, easing: 'ease-out' });
   });
 })();
