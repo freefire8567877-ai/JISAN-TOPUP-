@@ -876,7 +876,10 @@ async function handleApi(req, res, pathname) {
       const chunks = []; let size = 0;
       for await (const c of req) { size += c.length; if (size > 4096) return sendJson(res, 413, { error: 'too large' }); chunks.push(c); }
       const from = new URL(req.url, 'http://x').searchParams.get('from');
-      try { return sendJson(res, 200, await require('./wallet').sms({ from: from, text: Buffer.concat(chunks).toString('utf8') })); }
+      const raw = Buffer.concat(chunks).toString('utf8');
+      // পরীক্ষার নকল TrxID শুধু TEST_SMS=on থাকলে
+      if (/(?:TrxID|TxnID)\W*TEST/i.test(raw) && process.env.TEST_SMS !== 'on') return sendJson(res, 403, { error: 'test mode off' });
+      try { return sendJson(res, 200, await require('./wallet').sms({ from: from, text: raw })); }
       catch (e) { return sendJson(res, 400, { error: e.message }); }
     }
 
