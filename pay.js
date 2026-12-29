@@ -85,18 +85,34 @@
     if (!(amount >= 10)) return alert('কমপক্ষে ১০ টাকা লিখুন');
     load().then(home).catch(function (x) { alert(x.message); });
   }, true);
+  // টাকা না পাঠিয়ে পেমেন্ট পেজ থেকে ফিরে এলে "পেমেন্ট বাতিল" দেখাবে
+  var paying = false;
+  function cancelled() {
+    paying = false; instant = null; method = ''; original(true);
+    var o = document.createElement('div'); o.id = 'payCancel'; o.setAttribute('role', 'alertdialog');
+    o.style.cssText = 'position:fixed;inset:0;z-index:5000;background:#f3f7fd;display:flex;align-items:center;justify-content:center;padding:24px';
+    o.innerHTML = '<div style="background:#fff;color:#1e293b;border-radius:14px;width:100%;max-width:360px;padding:36px 28px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.12)">' +
+      '<div style="width:72px;height:72px;margin:0 auto 22px;border-radius:50%;background:#fdecec;color:#b91c1c;font-size:44px;line-height:72px">×</div>' +
+      '<h2 style="margin:0 0 12px">পেমেন্ট বাতিল</h2><p style="margin:0 0 28px;color:#64748b">আপনি এই পেমেন্টটি বাতিল করেছেন।</p>' +
+      '<button type="button" style="' + btn + '#0057d0">ওয়েবসাইটে ফিরে যান</button></div>';
+    o.querySelector('button').onclick = function () { o.remove(); location.hash = ''; };
+    document.body.appendChild(o);
+  }
+  addEventListener('popstate', function () { if (paying) cancelled(); });
   box.onclick = function (e) {
     var b = e.target.closest('button'); if (!b) return;
+    if (paying && (b.id === 'pBack' || b.id === 'pMain' || b.id === 'pHome')) { history.back(); return; }
     if (b.id === 'pMain') { original(true); if (instant) { instant = null; history.back(); } }
     else if (b.id === 'pHome') { original(true); location.hash = ''; }
     else if (b.dataset.m) {
       if (!data.numbers[b.dataset.m]) return alert(names[b.dataset.m] + ' এখন বন্ধ আছে');
       method = b.dataset.m;
       pay();
+      paying = true; history.pushState({ jtPaying: 1 }, '');
     }
     else if (b.id === 'pCopy') copy(data.numbers[method]);
     else if (b.id === 'pBack') home();
-    else if (b.id === 'pOk') { b.disabled = true; api({ action: 'add', amount: amount, method: method, trx: el('pTrx').value, order: instant }).then(function (d) { var wasInstant = !!instant; data = d; balance(); instant = null; original(true); alert(wasInstant ? 'পেমেন্ট সফল হয়েছে! আপনার অর্ডার গ্রহণ করা হয়েছে।' : 'পেমেন্ট সফল হয়েছে! টাকা আপনার ওয়ালেটে যোগ হয়েছে।', true); }).catch(function (x) { b.disabled = false; warn(x.message); }); }
+    else if (b.id === 'pOk') { b.disabled = true; api({ action: 'add', amount: amount, method: method, trx: el('pTrx').value, order: instant }).then(function (d) { paying = false; var wasInstant = !!instant; data = d; balance(); instant = null; original(true); alert(wasInstant ? 'পেমেন্ট সফল হয়েছে! আপনার অর্ডার গ্রহণ করা হয়েছে।' : 'পেমেন্ট সফল হয়েছে! টাকা আপনার ওয়ালেটে যোগ হয়েছে।', true); }).catch(function (x) { b.disabled = false; warn(x.message); }); }
   };
   // Instant Pay: Add Money পেজ না দেখিয়ে সরাসরি bKash/Nagad বাছাই
   window.jtPay = function (o) { window.jtInstant = o; original(false); box.textContent = 'লোড হচ্ছে...'; location.hash = 'add-money'; };

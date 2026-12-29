@@ -17,6 +17,13 @@
   $('emUp').onclick = function () { creds('createUserWithEmailAndPassword'); };
   $('emForgot').onclick = function () { if (need()) run(auth.sendPasswordResetEmail($('emMail').value.trim()).then(function () { toast('রিসেট লিংক ইমেইলে পাঠানো হয়েছে'); })); };
   $('lgGoogle').onclick = function () { if (need()) run(auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())); };
+  // লগইন ছাড়া কোনো প্যাকেজে চাপ দিলে সরাসরি লগইন পেজ
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.pk')) return;
+    var guest = ready ? !auth.currentUser : localStorage.getItem('jt_in') !== '1';
+    if (!guest) return;
+    e.preventDefault(); e.stopImmediatePropagation(); location.hash = 'login';
+  }, true);
   if (!cfg) return;
 
   var locked = ['#account', '#add-money', '#my-orders', '#my-codes', '#my-transaction'];
