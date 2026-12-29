@@ -24,10 +24,10 @@
   ],
   "images": {
     "uid": "img-uid-1798490737720.png",
-    "in": "img-in-1798490783635.png",
-    "lu": "img-lu-1798490863071.png",
-    "wl": "img-wl-1798490888606.png",
     "wm": "img-wm-1798490987853.png",
+    "wl": "img-wl-1798490888606.png",
+    "lu": "img-lu-1798490863071.png",
+    "in": "img-in-1798490783635.png",
     "pop": "img-pop-1798493213993.png"
   },
   "prod": {
@@ -105,6 +105,18 @@
   "hidden": [
     "fab_yt"
   ],
+  "help": [
+    {
+      "name": "HelpLine",
+      "url": "https://wa.me/2KJisanGamer2",
+      "img": "help-1798487643259-0.jpg"
+    },
+    {
+      "name": "Customer Helpline",
+      "url": "",
+      "img": "help-1798493187669-1.jpg"
+    }
+  ],
   "slinks": {
     "guest_tut": "https://youtube.com/@2kjisangamer"
   },
@@ -147,16 +159,5 @@
       ]
     }
   ],
-  "help": [
-    {
-      "name": "HelpLine",
-      "url": "https://wa.me/2KJisanGamer2",
-      "img": "help-1798487643259-0.jpg"
-    },
-    {
-      "name": "Customer Helpline",
-      "url": "",
-      "img": "help-1798493187669-1.jpg"
-    }
-  ]
+  "notice": "JISAN TOPUP-এ আপনাকে স্বাগতম। এখানে আমাদের সাইটে রাত-দিন ২৪ ঘণ্টা অর্ডার করতে পারবে। ধন্যবাদ।"
 }
