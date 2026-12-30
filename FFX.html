@@ -2216,7 +2216,9 @@ setInterval(fetchFreshAccountConfig, 15000);
   document.getElementById('pclose').onclick = closeP;
   pop.addEventListener('click', function(e){ if (e.target === pop) closeP(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeP(); });
-  setTimeout(openP, 500);
+  // এক ভিজিটে একবারই; রিফ্রেশ দিলে আর আসবে না
+  var seen = false; try { seen = sessionStorage.getItem('jt_pop') === '1'; } catch (e) {}
+  if (!seen) setTimeout(function () { openP(); try { sessionStorage.setItem('jt_pop', '1'); } catch (e) {} }, 500);
 
   document.getElementById('fb').onclick = function(){
     if (typeof window.syncAccountLinks === 'function') window.syncAccountLinks();

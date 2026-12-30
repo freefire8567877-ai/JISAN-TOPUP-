@@ -6,6 +6,10 @@
     t.style.cssText = 'position:fixed;z-index:99999;top:calc(env(safe-area-inset-top,0px) + 14px);right:12px;width:min(78%,330px);box-sizing:border-box;display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:4px;color:#fff;font-size:16px;line-height:1.55;box-shadow:0 8px 24px rgba(0,0,0,.22);background:' + (ok ? 'rgba(22,143,67,.94)' : 'rgba(189,54,47,.9)');
     t.innerHTML = '<svg viewBox="0 0 24 24" style="width:34px;height:34px;flex:none">' + (ok ? '<circle cx="12" cy="12" r="10" fill="#fff"/>' : '<path fill="#fff" d="M12 2l8 3v6c0 5-3.400 9-8 11-4.600-2-8-6-8-11V5z"/>') + '<path fill="none" stroke="' + (ok ? '#168f43' : '#bd362f') + '" stroke-width="2.400" stroke-linecap="round" d="' + (ok ? 'M8 12l3 3 5-6' : 'M12 7v6M12 16.500v.100') + '"/></svg><span></span>';
     t.querySelector('span').textContent = m;
+    if (ok) {
+      t.style.width = 'max-content'; t.style.maxWidth = 'min(74%,290px)'; t.style.padding = '8px 12px'; t.style.gap = '9px'; t.style.fontSize = '13.5px'; t.style.lineHeight = '1.4'; t.style.borderRadius = '8px';
+      t.firstChild.style.width = t.firstChild.style.height = '22px';
+    }
     document.body.appendChild(t);
     setTimeout(function () { t.remove(); }, 4500);
   };
@@ -112,7 +116,7 @@
     }
     else if (b.id === 'pCopy') copy(data.numbers[method]);
     else if (b.id === 'pBack') home();
-    else if (b.id === 'pOk') { b.disabled = true; api({ action: 'add', amount: amount, method: method, trx: el('pTrx').value, order: instant }).then(function (d) { paying = false; var wasInstant = !!instant; data = d; balance(); instant = null; original(true); alert(wasInstant ? 'পেমেন্ট সফল হয়েছে! আপনার অর্ডার গ্রহণ করা হয়েছে।' : 'পেমেন্ট সফল হয়েছে! টাকা আপনার ওয়ালেটে যোগ হয়েছে।', true); }).catch(function (x) { b.disabled = false; warn(x.message); }); }
+    else if (b.id === 'pOk') { b.disabled = true; api({ action: 'add', amount: amount, method: method, trx: el('pTrx').value, order: instant }).then(function (d) { paying = false; var wasInstant = !!instant, wasUpay = method === 'upay'; data = d; balance(); instant = null; original(true); if (wasUpay) alert('অনুরোধ জমা হয়েছে। অ্যাডমিন যাচাই করলে সম্পন্ন হবে।', true); else alert(wasInstant ? 'পেমেন্ট সফল হয়েছে! আপনার অর্ডার গ্রহণ করা হয়েছে।' : 'পেমেন্ট সফল হয়েছে! টাকা আপনার ওয়ালেটে যোগ হয়েছে।', true); }).catch(function (x) { b.disabled = false; warn(x.message); }); }
   };
   // Instant Pay: Add Money পেজ না দেখিয়ে সরাসরি bKash/Nagad বাছাই
   window.jtPay = function (o) { window.jtInstant = o; original(false); box.textContent = 'লোড হচ্ছে...'; location.hash = 'add-money'; };
