@@ -24,6 +24,12 @@
     clearInterval(t);
     firebase.auth().onAuthStateChanged(function (u) { localStorage.setItem('jt_in', u ? '1' : '0'); guest(!u); });
   }, 300);
+  // চাপলে কোথাও যায় না এমন বক্স হালকা উপরে উঠবে
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('a,button,input,select,textarea,label,[role="button"],[data-open]')) return;
+    var box = e.target.closest('#orView .or-root>div,.or-card,.or-empty,.rk-row,.pf-row,.pf,.pv-hero,.pv-box,.tile,.rc');
+    if (box && box.animate) box.animate([{ translate: '0 0' }, { translate: '0 -9px', offset: 0.4 }, { translate: '0 0' }], { duration: 450, easing: 'ease-out' });
+  });
   // অ্যাপ ইনস্টল কার্ড
   addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); prompt = e; if (onReady) onReady(); });
   if (installed || localStorage.getItem('jt_noapp') || sessionStorage.getItem('jt_appseen')) return;
@@ -45,10 +51,4 @@
     onReady = function () { clearTimeout(wait); onReady = null; a.textContent = 'Tap again'; };
   });
   setTimeout(function () { document.body.appendChild(card); sessionStorage.setItem('jt_appseen', '1'); }, 2500);
-  // চাপলে কোথাও যায় না এমন বক্স হালকা উপরে উঠবে
-  document.addEventListener('click', function (e) {
-    if (e.target.closest('a,button,input,select,textarea,label,[role="button"],[data-open]')) return;
-    var box = e.target.closest('#orView .or-root>div,.or-card,.or-empty,.rk-row,.pf-row,.pf,.pv-hero,.pv-box,.tile,.rc');
-    if (box && box.animate) box.animate([{ translate: '0 0' }, { translate: '0 -9px', offset: 0.4 }, { translate: '0 0' }], { duration: 450, easing: 'ease-out' });
-  });
 })();
