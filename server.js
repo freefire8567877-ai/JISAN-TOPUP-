@@ -36,7 +36,7 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon'
 };
 
-const BLOCKED_NAMES = new Set(['server.js', 'wallet.js', 'manager.js', 'package.json', 'package-lock.json', 'admin.html']);
+const BLOCKED_NAMES = new Set(['server.js', 'wallet.js', 'manager.js', 'devices.js', 'package.json', 'package-lock.json', 'admin.html']);
 
 const DEFAULT_PACKAGES = [
   { label: '200 FF LIKE- প্রতিদিন ১ আইডিতে ১বার', name: '200 FF LIKE', price: 30 },
@@ -918,12 +918,25 @@ async function handleApi(req, res, pathname) {
       catch (e) { return sendJson(res, 400, { error: e.message }); }
     }
 
+    if (req.method === 'POST' && pathname === '/api/device') {
+      const ip = clientIp(req);
+      if (lockedFor(ip) > 0) return sendJson(res, 429, { error: 'অনেকবার ভুল হয়েছে, পরে চেষ্টা করুন' });
+      const r = await require('./devices').register(req, res, (await readJson(req, 512)).code);
+      if (r) return sendJson(res, 200, r);
+      recordFail(ip);
+      return sendJson(res, 401, { error: 'কোড ঠিক নেই বা মেয়াদ শেষ' });
+    }
+
+    // অনুমতি ছাড়া ফোন থেকে পাসওয়ার্ড দেওয়াই যাবে না
+    if (pathname.startsWith('/api/admin/') && !(await require('./devices').ok(req, 'manager'))) return sendJson(res, 404, { error: 'Not found' });
+
     if (req.method === 'POST' && pathname === '/api/admin/login') {
       if (!ADMIN_PASSWORD) return sendJson(res, 503, { error: 'Render এ FFX-PASS সেট করা নেই। Environment এ FFX-PASS যোগ করে আবার Deploy করুন।' });
       const ip = clientIp(req);
       const wait = lockedFor(ip);
       if (wait > 0) return sendJson(res, 429, { error: 'অনেকবার ভুল হয়েছে। ' + Math.ceil(wait / 60000) + ' মিনিট পরে আবার চেষ্টা করুন।' });
       const body = await readJson(req, 4096);
+      if (!body.email && !(await require('./devices').ok(req, 'admin'))) return sendJson(res, 404, { error: 'Not found' });
       if (body.email) {
         const m = await require('./manager').login(body.email, body.password || '', SECRET, SESSION_MS);
         if (m) { fails.delete(ip); return sendJson(res, 200, m); }
@@ -952,7 +965,12 @@ async function handleApi(req, res, pathname) {
       if (req.method === 'POST') req.jtBody = await readJson(req, pathname === '/api/admin/upload' || pathname === '/api/admin/banner' || pathname === '/api/admin/helpcards' || pathname === '/api/admin/cats' ? 12 * 1024 * 1024 : 128 * 1024);
       if (!(await M.allowed(mgr.perms, pathname, req.jtBody || {}))) return sendJson(res, 403, { error: 'এই অপশনের অনুমতি আপনার নেই' });
     }
+    // মালিকের কাজ শুধু মালিকের ফোন থেকে
+    if (!mgr && !(await require('./devices').ok(req, 'admin'))) return sendJson(res, 404, { error: 'Not found' });
     if (pathname === '/api/admin/me') return sendJson(res, 200, { perms: null });
+    if (req.method === 'POST' && pathname === '/api/admin/devices') {
+      return sendJson(res, 200, await require('./devices').manage(req, res, await readJson(req, 2048)));
+    }
     if (req.method === 'POST' && pathname === '/api/admin/managers') {
       return sendJson(res, 200, await require('./manager').manage(await readJson(req, 8192)));
     }
@@ -1236,7 +1254,10 @@ function handle(req, res) {
 
   if (pathname === '/admin' || pathname === '/admin/' || pathname === '/manager' || pathname === '/manager/') {
     const f = path.join(ROOT_DIR, 'admin.html');
-    return fs.readFile(f, function (err, data) {
+    const need = pathname.startsWith('/admin') ? 'admin' : 'manager';
+    // অনুমতি ছাড়া ফোন সোজা হোম পেজে যাবে
+    const home = function () { res.writeHead(302, { Location: '/', 'Cache-Control': 'no-store' }); res.end(); };
+    return void require('./devices').ok(req, need, res).then(function (yes) { if (!yes) return home(); fs.readFile(f, function (err, data) {
       if (err) {
         res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
         return res.end('admin.html পাওয়া যায়নি');
@@ -1249,7 +1270,12 @@ function handle(req, res) {
         'Referrer-Policy': 'no-referrer'
       });
       res.end(data);
-    });
+    }); }).catch(home);
+  }
+
+  if (pathname === '/device') {
+    res.writeHead(200, { 'Content-Type': MIME_TYPES['.html'], 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'X-Frame-Options': 'DENY' });
+    return res.end(require('./devices').PAGE);
   }
 
   if (pathname.startsWith('/uploads/')) {
