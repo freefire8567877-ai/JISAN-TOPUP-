@@ -146,14 +146,19 @@
         },
         {
           "name": "FRIDAY OFFER",
-          "title": "WEEKLY",
+          "title": "FRIDAY OFFER",
           "pill": "২ সেকেন্ডে টপআপ",
           "img": "cat-1798491346370-0-1.png",
           "packages": [
             {
               "label": "WEEKLY",
               "name": "",
-              "price": 0
+              "price": 156
+            },
+            {
+              "label": "MONTHLY",
+              "name": "",
+              "price": 783
             }
           ]
         }
