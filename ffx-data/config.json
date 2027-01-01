@@ -190,7 +190,7 @@
   ],
   "offers": {
     "PREMIUM USER": {
-      "target": 100000,
+      "target": 5000,
       "monthly": true
     }
   },
