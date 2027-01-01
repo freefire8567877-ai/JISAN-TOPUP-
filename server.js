@@ -218,7 +218,26 @@ function catsHtml() {
 }
 const CX_JS = '<script>(' + cxClient.toString() + ')();</script>';
 
+const stockKey = (b) => (b.view === 'custom' ? 'custom|' + b.card : b.view) + '|' + b.pack;
 function priceOf(b) {
+  const item = basePriceOf(b);
+  if (item) { item.out = (config.stock || []).indexOf(stockKey(b)) !== -1; item.offer = (b.view === 'custom' && (config.offers || {})[b.card]) || null; }
+  return item;
+}
+const VIEWS = { ff: 'FF Likes', uid: 'UID Topup', wm: 'Weekly/Monthly', wl: 'Weekly Lite', lu: 'Level Up Pass', in: 'Indonesia Server' };
+function allProducts() {
+  const html = applySiteConfig(fs.readFileSync(path.join(__dirname, 'FFX.html'), 'utf8'));
+  const plain = (s) => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const built = Object.keys(VIEWS).map((v) => {
+    const at = html.indexOf('id="' + v + 'View"'), main = html.slice(at, html.indexOf('</main>', at));
+    return { name: VIEWS[v], packs: [...main.matchAll(/data-name="([^"]*)" data-price="([\d.]+)"/g)].map((m) => ({ key: v + '|' + plain(m[1]), label: plain(m[1]), price: m[2] })) };
+  });
+  const custom = [];
+  (config.cats || DEFAULT_CATS).forEach((c) => c.items.forEach((i) => custom.push({ name: i.name, custom: true, packs: (i.packages || []).map((p) => ({ key: 'custom|' + i.name + '|' + p.label, label: p.label, price: p.price })) })));
+  return custom.concat(built);
+}
+function publicExtra() { return { out: config.stock || [], offers: config.offers || {}, contact: config.contact || {} }; }
+function basePriceOf(b) {
   if (b.view === 'custom') {
     for (const c of config.cats || DEFAULT_CATS) for (const i of c.items) {
       if (i.name !== b.card) continue;
@@ -298,6 +317,7 @@ function loadLocal() {
     if (typeof j.notice === 'string') config.notice = j.notice;
     if (Array.isArray(j.hidden)) config.hidden = j.hidden;
     if (Array.isArray(j.help)) config.help = j.help;
+    ['stock', 'offers', 'contact'].forEach(function (k) { if (j[k]) config[k] = j[k]; });
     if (j.slinks && typeof j.slinks === 'object') config.slinks = j.slinks;
     if (j.blinks && typeof j.blinks === 'object') config.blinks = j.blinks;
     if (Array.isArray(j.cats)) { try { config.cats = sanitizeCats(j.cats); } catch (e) {} }
@@ -666,6 +686,7 @@ function homeExtraClient(cards) {
 }
 
 function applySiteConfig(html) {
+  html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, function (m) { return '<script>window.JTX=' + JSON.stringify(publicExtra()).replace(/</g, '\\u003c') + ';</script><script src="/extra.js"></script>' + m; });
   html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, function (m) { return '<script>(' + homeExtraClient.toString() + ')(' + JSON.stringify(helpCards()).replace(/</g, '\\u003c') + ');</script>' + m; });
   // অ্যাডমিন যেগুলো বন্ধ রেখেছে সেগুলো দেখাবে না
   const off = LINK_SLOTS.filter(function (x) { return (config.hidden || []).indexOf(x[1]) !== -1; }).map(function (x) { return x[3]; });
@@ -1005,6 +1026,23 @@ async function handleApi(req, res, pathname) {
       const next = Object.assign({}, config, { help: cards }), keep = catImages(next);
       await commit(next, 'Update support cards', add, known.filter(function (n) { return keep.indexOf(n) === -1; }));
       return sendJson(res, 200, currentView());
+    }
+
+    if (req.method === 'POST' && pathname === '/api/admin/extra') {
+      const b = await readJson(req, 65536), next = {};
+      if (Array.isArray(b.stock)) next.stock = b.stock.slice(0, 500).map(String);
+      if (b.offers) {
+        next.offers = {};
+        Object.keys(b.offers).slice(0, 120).forEach((n) => { const t = Math.floor(Number(b.offers[n].target)); if (t > 0) next.offers[n] = { target: t, monthly: !!b.offers[n].monthly }; });
+      }
+      if (b.contact) {
+        const c = b.contact, url = (v) => { let u = String(v || '').trim(); if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u; if (u && !/^https?:\/\/[^\s"'<>]{3,300}$/i.test(u)) throw new Error('লিংকটা ঠিক নেই'); return u; };
+        const digits = (v) => { let d = String(v || '').replace(/[^\d+]/g, '').slice(0, 16); return d; };
+        let wa = digits(c.whatsapp).replace('+', ''); if (/^01\d{9}$/.test(wa)) wa = '88' + wa;
+        next.contact = { phone: digits(c.phone), messenger: url(c.messenger), whatsapp: wa, email: /^[^\s@"'<>]+@[^\s@"'<>]+$/.test(c.email || '') ? c.email : '' };
+      }
+      if (Object.keys(next).length) await commit(Object.assign({}, config, next), 'Update stock, offers, contact', [], []);
+      return sendJson(res, 200, Object.assign({ products: allProducts() }, publicExtra()));
     }
 
     if (req.method === 'POST' && pathname === '/api/admin/links') {

@@ -33,7 +33,23 @@ async function autoLike(id, item, player) {
   }
 }
 
+// স্টক আর বিশেষ অফারের নিয়ম
+const month = (t) => new Date(t + 6 * 36e5).toISOString().slice(0, 7);
+async function canBuy(uid, item) {
+  if (item.out) throw new Error('এই প্যাকেজটা এখন স্টকে নেই');
+  if (!item.offer) return;
+  const mine = list((await ref('orders').orderByChild('uid').equalTo(uid).once('value')).val()).filter((o) => o.status !== 'cancelled');
+  const spent = mine.reduce((n, o) => n + o.price, 0);
+  if (spent < item.offer.target) throw new Error('এই অফার আনলক করতে আরও ৳' + (item.offer.target - spent) + ' টপ আপ করতে হবে');
+  if (item.offer.monthly && mine.some((o) => o.product === item.product && month(o.at) === month(Date.now()))) throw new Error('এই অফার এই মাসে একবার নেওয়া হয়ে গেছে');
+}
+
 async function place(uid, email, item, player, manual) {
+  await canBuy(uid, item);
+  // মাসে একবারের অফার: একসাথে দুই অর্ডার আটকাতে তালা
+  const lock = item.offer && item.offer.monthly ? 'monthly/' + uid + '/' + Buffer.from(item.product).toString('hex') + '/' + month(Date.now()) : '';
+  if (lock && !(await ref(lock).transaction((c) => (c === null ? 1 : undefined))).committed) throw new Error('এই অফার এই মাসে একবার নেওয়া হয়ে গেছে');
+  try {
   const r = await ref('wallet/' + uid).transaction((b) => (b === null ? null : b >= item.price ? b - item.price : undefined));
   if (!r.committed || r.snapshot.val() === null) throw new Error('ব্যালেন্স যথেষ্ট নেই, Add Money করুন');
   const id = ref('orders').push().key;
@@ -42,7 +58,9 @@ async function place(uid, email, item, player, manual) {
     await ref('orders/' + id).set({ name: who.name || '', photo: who.photo || '', no, uid, email, product: item.product, pack: item.pack, price: item.price, player, status: 'pending', at: Date.now() }); }
   catch (e) { await ref('wallet/' + uid).transaction((b) => (b || 0) + item.price); throw e; }
   if (!manual) autoLike(id, item, player).catch((e) => console.log('auto like:', e.message));
+  if (lock) await ref('orders/' + id + '/lock').set(lock);
   return id;
+  } catch (e) { if (lock) await ref(lock).set(null); throw e; }
 }
 
 async function user(action, token, body, priceOf) {
@@ -56,6 +74,7 @@ async function user(action, token, body, priceOf) {
     if (body.order) {
       const item = priceOf(body.order), player = String(body.order.player || '').trim();
       if (!item || item.price !== amount || !/^\d{6,15}$/.test(player)) throw new Error('অর্ডারের তথ্য মিলছে না, আবার চেষ্টা করুন');
+      await canBuy(u.uid, item); // টাকা নেওয়ার আগেই যাচাই
       instant = { item, player };
     }
     if (!(amount >= (instant ? 1 : 10) && amount <= 100000)) throw new Error('টাকার পরিমাণ ১০ থেকে ১,০০,০০০ দিন');
@@ -177,6 +196,7 @@ async function admin(body) {
     if (!r.committed || r.snapshot.val() !== next) throw new Error('এই অর্ডার আগেই শেষ করা হয়েছে');
     const reason = next === 'cancelled' ? String(body.reason || '').trim().slice(0, 200) : '';
     await ref('orders/' + id).set(Object.assign({}, o, { status: next, updated: Date.now(), reason }));
+    if (next === 'cancelled' && o.lock) await ref(o.lock).set(null);
     if (next === 'cancelled') await ref('wallet/' + o.uid).transaction((b) => (b || 0) + o.price);
   }
   const waiting = list((await ref('orders').orderByChild('status').equalTo('pending').once('value')).val());

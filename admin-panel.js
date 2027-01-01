@@ -1,4 +1,5 @@
 (function () {
+  var X = null;
   var AP_go;
   var css = document.createElement('style');
   css.textContent = '.s-hd{padding-left:52px!important}#apBtn{position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:900;width:40px;height:44px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:28px;box-shadow:0 8px 20px rgba(37,99,235,.4)}' +
@@ -15,7 +16,7 @@
   var MENU = [['প্রধান', [['Dashboard', 'ড্যাশবোর্ড', 'M3 12l9-9 9 9M5 10v11h14V10'], ['Orders', 'অর্ডার', 'M4 8h16v12H4zM8 8V5h8v3'], ['Deposits', 'টাকা জমার অনুরোধ', 'M12 4v12M6 12l6 6 6-6']]],
     ['ইউজার ও টাকা', [['Users', 'ইউজার', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-6 15-6 16 0'], ['Wallet Manager', 'ওয়ালেট', 'M3 6h18v13H3zM16 12h3'], ['Leaderboard', 'সেরা ক্রেতা', 'M5 21V11h4v10M10 21V4h4v17M15 21v-7h4v7']]],
     ['দোকান সাজানো', [['Home Page', 'প্রোডাক্ট ও হোম পেজ', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'], ['Categories', 'ক্যাটাগরি', 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5'], ['Banners', 'স্লাইড ব্যানার', 'M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5'], ['Notice', 'নোটিস', 'M4 9v6h4l8 5V4L8 9zM19 9v6'], ['Popup', 'পপআপ', 'M5 4h14v16H5zM8 16h8'], ['Logo', 'লোগো', 'M12 3l3 6 6 1-4.500 4 1 7-5.500-3-5.500 3 1-7L3 10l6-1z']]],
-    ['সেটিংস', [['Payment Settings', 'পেমেন্ট সেটিংস', 'M3 6h18v12H3zM3 10h18'], ['Links', 'সব লিংক (আলাদা আলাদা)', 'M10 14l4-4M9 7l2-2a4 4 0 0 1 6 6l-2 2M15 17l-2 2a4 4 0 0 1-6-6l2-2'], ['Like API', 'অটো লাইক API', 'M7 11v9H4v-9zM7 11l4-8c2 0 3 1 2 4l-1 3h7l-2 10H7'], ['Help Cards', 'সাপোর্ট কার্ড (২টা)', 'M3 5h8v14H3zM13 5h8v14h-8z'], ['Support', 'সাপোর্ট ও WhatsApp', 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4zM17 14h3v5h-3z'], ['Activity Logs', 'কাজের তালিকা', 'M12 7v5l3 2M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9z'], ['Logout', 'লগ আউট', 'M9 4H5v16h4M14 8l4 4-4 4M18 12H9']]]];
+    ['সেটিংস', [['Payment Settings', 'পেমেন্ট সেটিংস', 'M3 6h18v12H3zM3 10h18'], ['Links', 'সব লিংক (আলাদা আলাদা)', 'M10 14l4-4M9 7l2-2a4 4 0 0 1 6 6l-2 2M15 17l-2 2a4 4 0 0 1-6-6l2-2'], ['Like API', 'অটো লাইক API', 'M7 11v9H4v-9zM7 11l4-8c2 0 3 1 2 4l-1 3h7l-2 10H7'], ['Help Cards', 'সাপোর্ট কার্ড (২টা)', 'M3 5h8v14H3zM13 5h8v14h-8z'], ['Stock', 'স্টক (চালু/বন্ধ)', 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4'], ['Offers', 'বিশেষ অফার (র‍্যাঙ্ক)', 'M6 11h12v9H6zM9 11V7a3 3 0 0 1 6 0v4'], ['Contact', 'কল, মেসেঞ্জার, WhatsApp', 'M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z'], ['Support', 'সাপোর্ট ও WhatsApp', 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4zM17 14h3v5h-3z'], ['Activity Logs', 'কাজের তালিকা', 'M12 7v5l3 2M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9z'], ['Logout', 'লগ আউট', 'M9 4H5v16h4M14 8l4 4-4 4M18 12H9']]]];
   var TITLE = {}; MENU.forEach(function (g) { g[1].forEach(function (x) { TITLE[x[0]] = x[1]; }); });
   var fromMenu = false, armed = false, opened = false;
   var EDIT = { 'Categories': 'cats', 'Payment Settings': 'pay', 'Banners': 'banners', 'Popup': 'pop', 'Logo': 'logo' };
@@ -41,7 +42,7 @@
   }
   function draw() {
     menu(); ap.querySelector('#apTitle').textContent = TITLE[page]; ap.querySelector('[data-back]').hidden = page === 'Dashboard';
-    if (!D && page !== 'Support' && page !== 'Notice' && page !== 'Links' && page !== 'Help Cards' && page !== 'Like API') { main.textContent = 'লোড হচ্ছে...'; return; }
+    if (!D && page !== 'Support' && page !== 'Notice' && page !== 'Links' && page !== 'Stock' && page !== 'Offers' && page !== 'Contact' && page !== 'Help Cards' && page !== 'Like API') { main.textContent = 'লোড হচ্ছে...'; return; }
     D = D || { users: [], topups: [], orders: [], logs: [] };
     var U = D.users, T = D.topups, O = D.orders, ok = T.filter(function (t) { return t.status === 'approved'; }), sold = O.filter(function (o) { return o.status !== 'cancelled'; });
     var st = function (s) { return '<span class="apP">' + s + '</span>'; }, h = '';
@@ -67,6 +68,12 @@
       setTimeout(function () { AP.api('/api/admin/pay', { action: 'likeapi' }).then(function (r) { var i = main.querySelector('#apLike'); if (i && !i.value) i.value = r.url; }).catch(function (x) { AP.toast(x.message, 'bad'); }); });
     }
     else if (page === 'Help Cards') h = AP.state.cfg.help.map(function (c, i) { return '<div class="apC" data-hc="' + i + '" data-img="' + e(c.img) + '"><b>কার্ড ' + (i + 1) + '</b><input class="apI" data-n value="' + e(c.name) + '" placeholder="নাম"><input class="apI" data-u value="' + e(c.url) + '" placeholder="লিংক"><input class="apI" type="file" accept="image/png,image/jpeg,image/webp"><small>' + (c.img ? '✓ ছবি আছে' : 'ছবি নেই') + '</small></div>'; }).join('') + '<button type="button" class="apb g" data-hs style="width:100%">Save</button>';
+    else if (page === 'Stock' || page === 'Offers' || page === 'Contact') {
+      if (!X) { h = '<div class="apC">লোড হচ্ছে...</div>'; AP.api('/api/admin/extra', {}).then(function (r) { X = r; draw(); }).catch(function (x) { AP.toast(x.message, 'bad'); }); }
+      else if (page === 'Stock') h = '<div class="apC">টিক থাকলে চালু। টিক তুলে দিলে "Out of stock" দেখাবে।</div>' + X.products.map(function (p) { return '<div class="apC"><b>' + e(p.name) + '</b>' + p.packs.map(function (k) { return '<label style="display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid #eef2f7"><span>' + e(k.label) + ' · ৳' + k.price + '</span><input type="checkbox" data-sk="' + e(k.key) + '" style="width:22px;height:22px"' + (X.out.indexOf(k.key) === -1 ? ' checked' : '') + '></label>'; }).join('') + '</div>'; }).join('');
+      else if (page === 'Offers') h = '<div class="apC">টার্গেট দিলে কার্ডটা লক থাকবে। মোট টপ আপ ওই টাকা হলে খুলবে। খালি রাখলে সবার জন্য খোলা।</div>' + X.products.filter(function (p) { return p.custom; }).map(function (p) { var o = X.offers[p.name] || {}; return '<div class="apC" data-of="' + e(p.name) + '"><b>' + e(p.name) + '</b><input class="apI" type="number" data-tg value="' + (o.target || '') + '" placeholder="আনলক টার্গেট (৳), যেমন 10000"><label><input type="checkbox" data-mo' + (o.monthly || !o.target ? ' checked' : '') + '> মাসে একবার</label></div>'; }).join('') + '<button type="button" class="apb g" data-ofs style="width:100%">Save</button>';
+      else h = '<div class="apC">' + [['phone', 'কল করার নম্বর'], ['messenger', 'Messenger লিংক'], ['whatsapp', 'WhatsApp নম্বর'], ['email', 'সাপোর্ট ইমেইল']].map(function (f) { return '<small>' + f[1] + '</small><input class="apI" data-ct="' + f[0] + '" value="' + e(X.contact[f[0]] || '') + '">'; }).join('') + '<button type="button" class="apb g" data-cts style="width:100%">Save</button><br><small>খালি রাখলে Contact Us পেজে দেখাবে না</small></div>';
+    }
     else if (page === 'Notice') h = '<div class="apC"><b>হোম পেজের নোটিস</b><textarea class="apI" id="apNt" rows="4" maxlength="300">' + e(AP.state.cfg.notice) + '</textarea><button type="button" class="apb g" data-nt>Save</button><br><small>খালি রেখে Save করলে নোটিস বার বন্ধ হবে</small></div>';
     else if (page === 'Support') h = '<div class="apC"><b>WhatsApp নম্বর</b><input class="apI" id="apWa" inputmode="tel" placeholder="01XXXXXXXXX" value="' + e(AP.state.cfg.wa || '') + '"><button type="button" class="apb g" data-wa>Save</button><br><small>খালি রেখে Save করলে সাইট থেকে সরে যাবে</small></div><div class="apC"><b>Telegram ও YouTube লিংক</b><br><button type="button" class="apb" data-links="0">Telegram</button><button type="button" class="apb" data-links="1">Join Group</button><button type="button" class="apb" data-links="2">YouTube</button></div>';
     else h = table(['TYPE', 'MESSAGE', 'TIME'], D.logs.map(function (l) { return tr([st(e(l.type)), e(l.msg), when(l.at)]); }));
@@ -79,7 +86,7 @@
     if (p === 'Logout') { localStorage.removeItem('ffx_admin_token'); sessionStorage.removeItem('ffx_admin_token'); return location.reload(); }
     if (p === 'Home Page') return ap.classList.remove('on');
     if (EDIT[p]) return openEditor('[data-edit="' + EDIT[p] + '"]');
-    page = p; filter = 'all'; main.scrollTop = 0; draw();
+    X = null; page = p; filter = 'all'; main.scrollTop = 0; draw();
   }
   // এক ধাপ পেছনে (উপরের বাটন ও ফোনের Back দুটোতেই)
   function back() {
@@ -91,7 +98,7 @@
   addEventListener('popstate', function () { armed = false; back(); });
   btn.onclick = function () { ap.classList.add('on'); side.classList.add('on'); draw(); load(); };
   ap.onclick = function (ev) {
-    var t = ev.target.closest('[data-menu],[data-back],[data-close],[data-page],[data-f],[data-act],[data-wa],[data-nt],[data-ls],[data-like],[data-hs],[data-links]');
+    var t = ev.target.closest('[data-menu],[data-back],[data-close],[data-page],[data-f],[data-act],[data-wa],[data-nt],[data-ls],[data-like],[data-ofs],[data-cts],[data-hs],[data-links]');
     if (!t) { if (!ev.target.closest('#apSide')) side.classList.remove('on'); return; }
     if (t.hasAttribute('data-menu')) return side.classList.toggle('on');
     if (t.hasAttribute('data-back')) { side.classList.remove('on'); return back(); }
@@ -109,6 +116,9 @@
       });
       return void Promise.all(jobs).then(function (cards) { return AP.api('/api/admin/helpcards', { cards: cards }); }).then(function (c) { AP.state.cfg = c; draw(); AP.toast('সেভ হয়েছে', 'ok'); }).catch(function (x) { AP.toast(x.message, 'bad'); t.disabled = false; });
     }
+    var saveX = function (body) { AP.api('/api/admin/extra', body).then(function (r) { X = r; AP.toast('সেভ হয়েছে', 'ok'); draw(); }).catch(function (x) { AP.toast(x.message, 'bad'); }); };
+    if (t.hasAttribute('data-ofs')) { var of = {}; [].forEach.call(main.querySelectorAll('[data-of]'), function (c) { of[c.dataset.of] = { target: c.querySelector('[data-tg]').value, monthly: c.querySelector('[data-mo]').checked }; }); return void saveX({ offers: of }); }
+    if (t.hasAttribute('data-cts')) { var ct = {}; [].forEach.call(main.querySelectorAll('[data-ct]'), function (i) { ct[i.dataset.ct] = i.value; }); return void saveX({ contact: ct }); }
     if (t.hasAttribute('data-nt')) return void AP.api('/api/admin/notice', { text: main.querySelector('#apNt').value }).then(function (c) { AP.state.cfg = c; draw(); AP.toast('সেভ হয়েছে', 'ok'); }).catch(function (x) { AP.toast(x.message, 'bad'); });
     if (t.hasAttribute('data-links')) return openEditor('[data-edit="q' + t.dataset.links + '"]');
     if (t.hasAttribute('data-wa')) return void AP.api('/api/admin/support', { whatsapp: main.querySelector('#apWa').value }).then(function (c) { AP.state.cfg = c; draw(); AP.toast('সেভ হয়েছে', 'ok'); }).catch(function (x) { AP.toast(x.message, 'bad'); });
@@ -122,6 +132,11 @@
     if (!confirm('নিশ্চিত?')) return;
     t.disabled = true;
     AP.api('/api/admin/pay', body).then(function () { AP.toast('হয়ে গেছে', 'ok'); return load(); }).catch(function (x) { AP.toast(x.message, 'bad'); t.disabled = false; });
+  };
+  main.onchange = function (ev) {
+    if (!ev.target.hasAttribute('data-sk')) return;
+    var out = [].filter.call(main.querySelectorAll('[data-sk]'), function (i) { return !i.checked; }).map(function (i) { return i.dataset.sk; });
+    AP.api('/api/admin/extra', { stock: out }).then(function (r) { X = r; AP.toast('সেভ হয়েছে', 'ok'); }).catch(function (x) { AP.toast(x.message, 'bad'); ev.target.checked = !ev.target.checked; });
   };
   main.oninput = function (ev) { if (ev.target.hasAttribute('data-find')) { find = ev.target.value; draw(); var i = main.querySelector('[data-find]'); i.focus(); i.setSelectionRange(find.length, find.length); } };
   AP_go = function (p) { ap.classList.add('on'); side.classList.remove('on'); page = p; draw(); load(); };
