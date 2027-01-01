@@ -118,6 +118,25 @@
       "img": "help-1798493187669-1.jpg"
     }
   ],
+  "stock": [
+    "custom|FRIDAY OFFER|WEEKLY",
+    "custom|FRIDAY OFFER|MONTHLY",
+    "ff|3300 FF LIKE",
+    "ff|6600 FF LIKE",
+    "ff|19800 FF LIKE"
+  ],
+  "offers": {
+    "PREMIUM USER": {
+      "target": 5000,
+      "monthly": true
+    }
+  },
+  "contact": {
+    "phone": "01621808564",
+    "messenger": "https://XXX",
+    "whatsapp": "8801621808564",
+    "email": "2kjisanyt@gmail.com"
+  },
   "slinks": {
     "guest_tut": "https://youtube.com/@2kjisangamer"
   },
@@ -179,25 +198,5 @@
         }
       ]
     }
-  ],
-  "stock": [
-    "custom|FRIDAY OFFER|WEEKLY",
-    "custom|FRIDAY OFFER|MONTHLY",
-    "ff|1540 FF LIKE",
-    "ff|3300 FF LIKE",
-    "ff|6600 FF LIKE",
-    "ff|19800 FF LIKE"
-  ],
-  "offers": {
-    "PREMIUM USER": {
-      "target": 5000,
-      "monthly": true
-    }
-  },
-  "contact": {
-    "phone": "01621808564",
-    "messenger": "https://XXX",
-    "whatsapp": "8801621808564",
-    "email": "2kjisanyt@gmail.com"
-  }
+  ]
 }
