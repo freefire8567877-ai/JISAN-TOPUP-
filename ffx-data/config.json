@@ -189,5 +189,11 @@
       "target": 100000,
       "monthly": true
     }
+  },
+  "contact": {
+    "phone": "01621808564",
+    "messenger": "https://XXX",
+    "whatsapp": "8801621808564",
+    "email": "2kjisanyt@gmail.com"
   }
 }
