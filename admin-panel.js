@@ -16,16 +16,46 @@
   var MENU = [['প্রধান', [['Dashboard', 'ড্যাশবোর্ড', 'M3 12l9-9 9 9M5 10v11h14V10'], ['Orders', 'অর্ডার', 'M4 8h16v12H4zM8 8V5h8v3'], ['Deposits', 'টাকা জমার অনুরোধ', 'M12 4v12M6 12l6 6 6-6']]],
     ['ইউজার ও টাকা', [['Users', 'ইউজার', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-6 15-6 16 0'], ['Wallet Manager', 'ওয়ালেট', 'M3 6h18v13H3zM16 12h3'], ['Leaderboard', 'সেরা ক্রেতা', 'M5 21V11h4v10M10 21V4h4v17M15 21v-7h4v7']]],
     ['দোকান সাজানো', [['Home Page', 'প্রোডাক্ট ও হোম পেজ', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'], ['Categories', 'ক্যাটাগরি', 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5'], ['Banners', 'স্লাইড ব্যানার', 'M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5'], ['Notice', 'নোটিস', 'M4 9v6h4l8 5V4L8 9zM19 9v6'], ['Popup', 'পপআপ', 'M5 4h14v16H5zM8 16h8'], ['Logo', 'লোগো', 'M12 3l3 6 6 1-4.500 4 1 7-5.500-3-5.500 3 1-7L3 10l6-1z']]],
-    ['সেটিংস', [['Payment Settings', 'পেমেন্ট সেটিংস', 'M3 6h18v12H3zM3 10h18'], ['Links', 'সব লিংক (আলাদা আলাদা)', 'M10 14l4-4M9 7l2-2a4 4 0 0 1 6 6l-2 2M15 17l-2 2a4 4 0 0 1-6-6l2-2'], ['Like API', 'অটো লাইক API', 'M7 11v9H4v-9zM7 11l4-8c2 0 3 1 2 4l-1 3h7l-2 10H7'], ['Help Cards', 'সাপোর্ট কার্ড (২টা)', 'M3 5h8v14H3zM13 5h8v14h-8z'], ['Stock', 'স্টক (চালু/বন্ধ)', 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4'], ['Offers', 'বিশেষ অফার (র‍্যাঙ্ক)', 'M6 11h12v9H6zM9 11V7a3 3 0 0 1 6 0v4'], ['Contact', 'কল, মেসেঞ্জার, WhatsApp', 'M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z'], ['Support', 'সাপোর্ট ও WhatsApp', 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4zM17 14h3v5h-3z'], ['Activity Logs', 'কাজের তালিকা', 'M12 7v5l3 2M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9z'], ['Logout', 'লগ আউট', 'M9 4H5v16h4M14 8l4 4-4 4M18 12H9']]]];
+    ['সেটিংস', [['Managers', 'ম্যানেজার', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c1-6 13-6 14 0M19 8v6M16 11h6'], ['Payment Settings', 'পেমেন্ট সেটিংস', 'M3 6h18v12H3zM3 10h18'], ['Links', 'সব লিংক (আলাদা আলাদা)', 'M10 14l4-4M9 7l2-2a4 4 0 0 1 6 6l-2 2M15 17l-2 2a4 4 0 0 1-6-6l2-2'], ['Like API', 'অটো লাইক API', 'M7 11v9H4v-9zM7 11l4-8c2 0 3 1 2 4l-1 3h7l-2 10H7'], ['Help Cards', 'সাপোর্ট কার্ড (২টা)', 'M3 5h8v14H3zM13 5h8v14h-8z'], ['Stock', 'স্টক (চালু/বন্ধ)', 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4'], ['Offers', 'বিশেষ অফার (র‍্যাঙ্ক)', 'M6 11h12v9H6zM9 11V7a3 3 0 0 1 6 0v4'], ['Contact', 'কল, মেসেঞ্জার, WhatsApp', 'M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z'], ['Support', 'সাপোর্ট ও WhatsApp', 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4zM17 14h3v5h-3z'], ['Activity Logs', 'কাজের তালিকা', 'M12 7v5l3 2M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9z'], ['Logout', 'লগ আউট', 'M9 4H5v16h4M14 8l4 4-4 4M18 12H9']]]];
   var TITLE = {}; MENU.forEach(function (g) { g[1].forEach(function (x) { TITLE[x[0]] = x[1]; }); });
   var fromMenu = false, armed = false, opened = false;
   var EDIT = { 'Categories': 'cats', 'Payment Settings': 'pay', 'Banners': 'banners', 'Popup': 'pop', 'Logo': 'logo' };
   function e(s) { return AP.esc(s); }
+  var MG = null, edit = null, adding = false;
+  // ম্যানেজার হলে শুধু অন করা অপশনগুলো
+  function can(p) { var x = AP.state.perms; return p === 'Logout' || !x || (p !== 'Managers' && x.indexOf(p) > -1); }
+  function firstPage() { var out = ''; MENU.forEach(function (g) { g[1].forEach(function (x) { if (!out && x[0] !== 'Home Page' && x[0] !== 'Logout' && !EDIT[x[0]] && can(x[0])) out = x[0]; }); }); return out; }
+  function managersPage() {
+    if (!MG) { AP.api('/api/admin/managers', { action: 'list' }).then(function (r) { MG = r.managers; draw(); }).catch(function (x) { MG = []; AP.toast(x.message, 'bad'); draw(); }); return '<div class="apC">লোড হচ্ছে...</div>'; }
+    var cur = edit || { email: '', perms: [], active: true };
+    var sw = function (attr, on, label) { return '<label style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #e2e8f0">' + label + '<input type="checkbox" class="mgSw" ' + attr + (on ? ' checked' : '') + '></label>'; };
+    var h = '<style>.mgSw{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:26px;border-radius:99px;background:#cbd5e1;position:relative;transition:.2s;margin:0}.mgSw:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.mgSw:checked{background:#16a34a}.mgSw:checked:after{left:23px}</style>' +
+      '<div class="apC">ম্যানেজারের লগইন লিংক:<br><b style="word-break:break-all">' + e(location.origin) + '/manager</b></div>' +
+      MG.map(function (m) { return '<div class="apC"><b style="word-break:break-all">' + e(m.email) + '</b><br><small>' + (m.active ? '🟢 চালু' : '🔴 বন্ধ') + ' · ' + m.perms.length + 'টা অপশন</small><br>' + act('mgEdit', m.id, 'বদলান') + act('mgDel', m.id, 'মুছুন', 'o') + '</div>'; }).join('') +
+      '<button type="button" class="apb" data-act="mgAdd" style="width:100%;padding:14px;font-size:16px;margin:0 0 12px">➕ নতুন ম্যানেজার যোগ করুন</button>' +
+      '<div class="apC" id="mgForm"' + (adding || edit ? '' : ' style="display:none"') + '><b>' + (edit ? 'ম্যানেজার বদলান' : 'নতুন ম্যানেজার') + '</b><input class="apI" id="mgE" type="email" placeholder="ম্যানেজারের জিমেল" value="' + e(cur.email) + '"' + (edit ? ' readonly' : '') + '>' +
+      '<input class="apI" id="mgP" type="text" autocomplete="off" placeholder="' + (edit ? 'নতুন পাসওয়ার্ড (না বদলালে খালি)' : 'পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)') + '">' + sw('id="mgA"', cur.active, '<b>অ্যাকাউন্ট চালু</b>');
+    MENU.forEach(function (g) {
+      var list = g[1].filter(function (x) { return x[0] !== 'Logout' && x[0] !== 'Managers'; });
+      h += '<h4 style="margin:16px 0 2px">' + g[0] + '</h4>' + list.map(function (x) { return sw('data-perm="' + x[0] + '"', cur.perms.indexOf(x[0]) > -1, x[1]); }).join('');
+    });
+    return h + '<br>' + act('mgSave', '', 'Save', 'g') + act('mgNew', '', 'বাতিল', 'o') + '</div>';
+  }
+  function managerAction(a, id) {
+    var send = function (body) { AP.api('/api/admin/managers', body).then(function (r) { MG = r.managers; edit = null; adding = false; AP.toast('সেভ হয়েছে', 'ok'); draw(); }).catch(function (x) { AP.toast(x.message, 'bad'); }); };
+    if (a === 'mgNew') { edit = null; adding = false; return draw(); }
+    if (a === 'mgAdd') { edit = null; adding = true; draw(); return void main.querySelector('#mgForm').scrollIntoView(); }
+    if (a === 'mgEdit') { adding = false; edit = MG.filter(function (m) { return m.id === id; })[0]; draw(); return void main.querySelector('#mgE').scrollIntoView(); }
+    if (a === 'mgDel') { if (confirm('এই ম্যানেজারকে মুছবেন?')) send({ action: 'delete', id: id }); return; }
+    send({ action: 'save', email: main.querySelector('#mgE').value, password: main.querySelector('#mgP').value, active: main.querySelector('#mgA').checked,
+      perms: [].filter.call(main.querySelectorAll('[data-perm]'), function (i) { return i.checked; }).map(function (i) { return i.dataset.perm; }) });
+  }
   function when(t) { return new Date(t).toLocaleString('en-GB'); }
   function menu() {
     var pend = D ? D.topups.filter(function (t) { return t.status === 'pending' && !t.instant; }).length : 0, ord = D ? D.orders.filter(function (o) { return o.status === 'pending'; }).length + D.topups.filter(function (t) { return t.status === 'pending' && t.instant; }).length : 0;
-    side.innerHTML = '<b style="font-size:18px;color:#1d4ed8">JISAN TOPUP</b><br><small>ADMIN PANEL</small>' + MENU.map(function (g) {
-      return '<h6>' + g[0] + '</h6>' + g[1].map(function (x) { var n = x[0], c = n === 'Deposits' ? pend : n === 'Orders' ? ord : 0;
+    side.innerHTML = '<b style="font-size:18px;color:#1d4ed8">JISAN TOPUP</b><br><small>' + (AP.state.perms ? 'MANAGER PANEL' : 'ADMIN PANEL') + '</small>' + MENU.map(function (g) {
+      var items = g[1].filter(function (x) { return can(x[0]); });
+      return !items.length ? '' : '<h6>' + g[0] + '</h6>' + items.map(function (x) { var n = x[0], c = n === 'Deposits' ? pend : n === 'Orders' ? ord : 0;
         return '<a data-page="' + n + '" class="' + (n === page ? 'on' : '') + '"><svg viewBox="0 0 24 24" style="width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2"><path d="' + x[2] + '"/></svg>' + x[1] + (c ? ' <span class="apP" style="background:#ef4444;color:#fff;margin-left:auto">' + c + '</span>' : '') + '</a>'; }).join('');
     }).join('');
   }
@@ -41,7 +71,11 @@
     return '<div style="display:flex;align-items:flex-end;gap:6px;height:120px">' + days.map(function (x) { return '<div style="flex:1;text-align:center"><small>' + x[1] + '</small><div style="height:' + (x[1] / max * 80 + 3) + 'px;background:' + color + ';border-radius:6px"></div><small>' + x[0] + '</small></div>'; }).join('') + '</div>';
   }
   function draw() {
-    menu(); ap.querySelector('#apTitle').textContent = TITLE[page]; ap.querySelector('[data-back]').hidden = page === 'Dashboard';
+    if (page && !can(page)) page = firstPage();
+    menu(); ap.querySelector('#apTitle').textContent = TITLE[page] || 'ম্যানেজার প্যানেল'; ap.querySelector('[data-back]').hidden = page === 'Dashboard' || page === firstPage();
+    var close = ap.querySelector('[data-close]'); if (close) close.hidden = !can('Home Page');
+    if (!page) { main.textContent = AP.state.perms && AP.state.perms.length ? '☰ মেনু থেকে অপশন বাছাই করুন' : 'এখনো কোনো অপশন চালু করা হয়নি'; return; }
+    if (page === 'Managers') { main.innerHTML = managersPage(); return; }
     if (!D && page !== 'Support' && page !== 'Notice' && page !== 'Links' && page !== 'Stock' && page !== 'Offers' && page !== 'Contact' && page !== 'Help Cards' && page !== 'Like API') { main.textContent = 'লোড হচ্ছে...'; return; }
     D = D || { users: [], topups: [], orders: [], logs: [] };
     var U = D.users, T = D.topups, O = D.orders, ok = T.filter(function (t) { return t.status === 'approved'; }), sold = O.filter(function (o) { return o.status !== 'cancelled'; });
@@ -83,8 +117,12 @@
   function openEditor(sel) { ap.classList.remove('on'); var el = document.querySelector(sel); if (el) { fromMenu = true; el.click(); } }
   function go(p) {
     side.classList.remove('on');
-    if (p === 'Logout') { localStorage.removeItem('ffx_admin_token'); sessionStorage.removeItem('ffx_admin_token'); return location.reload(); }
+    if (p === 'Logout') { localStorage.removeItem(AP.state.perms ? 'ffx_mgr_token' : 'ffx_admin_token'); return location.reload(); }
+    if (!can(p)) return;
+    if (p === 'Managers') { MG = null; edit = null; adding = false; }
     if (p === 'Home Page') return ap.classList.remove('on');
+    // পেমেন্ট সেটিংসের কোনো বাটন পেজে নেই, তাই সরাসরি খোলা হয়
+    if (p === 'Payment Settings') { ap.classList.remove('on'); fromMenu = true; return AP.editPay(); }
     if (EDIT[p]) return openEditor('[data-edit="' + EDIT[p] + '"]');
     X = null; page = p; filter = 'all'; main.scrollTop = 0; draw();
   }
@@ -93,7 +131,7 @@
     var sh = document.getElementById('sheet');
     if (sh) sh.querySelector('.sh-h .ib').click();
     else if (side.classList.contains('on')) side.classList.remove('on');
-    else if (ap.classList.contains('on')) { if (page !== 'Dashboard') go('Dashboard'); else ap.classList.remove('on'); }
+    else if (ap.classList.contains('on')) { var h = can('Dashboard') ? 'Dashboard' : firstPage(); if (h && page !== h) go(h); else if (can('Home Page')) ap.classList.remove('on'); }
   }
   addEventListener('popstate', function () { armed = false; back(); });
   btn.onclick = function () { ap.classList.add('on'); side.classList.add('on'); draw(); load(); };
@@ -102,7 +140,7 @@
     if (!t) { if (!ev.target.closest('#apSide')) side.classList.remove('on'); return; }
     if (t.hasAttribute('data-menu')) return side.classList.toggle('on');
     if (t.hasAttribute('data-back')) { side.classList.remove('on'); return back(); }
-    if (t.hasAttribute('data-close')) { side.classList.remove('on'); return ap.classList.remove('on'); }
+    if (t.hasAttribute('data-close')) { side.classList.remove('on'); if (can('Home Page')) ap.classList.remove('on'); return; }
     if (t.hasAttribute('data-ls')) { var all = {}; [].forEach.call(main.querySelectorAll('[data-slot]'), function (i) { all[i.dataset.slot] = i.value; });
       var off = [].filter.call(main.querySelectorAll('[data-on]'), function (i) { return !i.checked; }).map(function (i) { return i.dataset.on; });
       return void AP.api('/api/admin/links', { links: all, off: off }).then(function (c) { AP.state.cfg = c; draw(); AP.toast('সেভ হয়েছে', 'ok'); }).catch(function (x) { AP.toast(x.message, 'bad'); }); }
@@ -125,6 +163,7 @@
     if (t.dataset.page) return go(t.dataset.page);
     if (t.dataset.f) { filter = t.dataset.f; return draw(); }
     var a = t.dataset.act, id = t.dataset.id, body = { action: a, id: id }, v = function (s) { var n = main.querySelector(s); return n ? n.value : ''; };
+    if (a && a.indexOf('mg') === 0) return managerAction(a, id);
     if (a === 'block' || a === 'unblock') body = { action: 'block', uid: id, blocked: a === 'block' };
     if (a === 'adjust') body = { action: a, uid: v('#apU'), type: v('#apType'), amount: v('#apAmt'), reason: v('#apWhy') };
     if (a === 'confirm') body = { action: 'approve', id: id, complete: true };
@@ -139,7 +178,7 @@
     AP.api('/api/admin/extra', { stock: out }).then(function (r) { X = r; AP.toast('সেভ হয়েছে', 'ok'); }).catch(function (x) { AP.toast(x.message, 'bad'); ev.target.checked = !ev.target.checked; });
   };
   main.oninput = function (ev) { if (ev.target.hasAttribute('data-find')) { find = ev.target.value; draw(); var i = main.querySelector('[data-find]'); i.focus(); i.setSelectionRange(find.length, find.length); } };
-  AP_go = function (p) { ap.classList.add('on'); side.classList.remove('on'); page = p; draw(); load(); };
+  AP_go = function (p) { if (!can(p)) return; ap.classList.add('on'); side.classList.remove('on'); page = p; draw(); load(); };
   setInterval(function () {
     if (window.AP) AP.go = AP_go;
     // সাইটের মতো শিরোনামের শেষ শব্দ নীল

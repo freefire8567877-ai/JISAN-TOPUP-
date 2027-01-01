@@ -36,7 +36,7 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon'
 };
 
-const BLOCKED_NAMES = new Set(['server.js', 'wallet.js', 'package.json', 'package-lock.json', 'admin.html']);
+const BLOCKED_NAMES = new Set(['server.js', 'wallet.js', 'manager.js', 'package.json', 'package-lock.json', 'admin.html']);
 
 const DEFAULT_PACKAGES = [
   { label: '200 FF LIKE- প্রতিদিন ১ আইডিতে ১বার', name: '200 FF LIKE', price: 30 },
@@ -837,6 +837,7 @@ function readBody(req, limit) {
 }
 
 async function readJson(req, limit) {
+  if (req.jtBody !== undefined) return Promise.resolve(req.jtBody);
   const txt = await readBody(req, limit || 64 * 1024);
   try { return JSON.parse(txt || '{}'); } catch (e) { throw new Error('bad_json'); }
 }
@@ -923,6 +924,13 @@ async function handleApi(req, res, pathname) {
       const wait = lockedFor(ip);
       if (wait > 0) return sendJson(res, 429, { error: 'অনেকবার ভুল হয়েছে। ' + Math.ceil(wait / 60000) + ' মিনিট পরে আবার চেষ্টা করুন।' });
       const body = await readJson(req, 4096);
+      if (body.email) {
+        const m = await require('./manager').login(body.email, body.password || '', SECRET, SESSION_MS);
+        if (m) { fails.delete(ip); return sendJson(res, 200, m); }
+        recordFail(ip);
+        await new Promise(function (r) { setTimeout(r, 500); });
+        return sendJson(res, 401, { error: 'জিমেল বা পাসওয়ার্ড ঠিক নেই' });
+      }
       if (typeof body.password === 'string' && safeEq(body.password, ADMIN_PASSWORD)) {
         fails.delete(ip);
         const t = makeToken();
@@ -934,7 +942,20 @@ async function handleApi(req, res, pathname) {
     }
 
     if (!pathname.startsWith('/api/admin/')) return sendJson(res, 404, { error: 'Not found' });
-    if (!isAuthed(req)) return sendJson(res, 401, { error: 'লগইন করুন' });
+    let mgr = null;
+    if (!isAuthed(req)) {
+      const M = require('./manager');
+      const raw = String(req.headers.authorization || '').replace(/^Bearer /, '');
+      mgr = raw.startsWith('m.') && ADMIN_PASSWORD ? await M.session(raw, SECRET) : null;
+      if (!mgr) return sendJson(res, 401, { error: 'লগইন করুন' });
+      if (pathname === '/api/admin/me') return sendJson(res, 200, { perms: mgr.perms });
+      if (req.method === 'POST') req.jtBody = await readJson(req, pathname === '/api/admin/upload' || pathname === '/api/admin/banner' || pathname === '/api/admin/helpcards' || pathname === '/api/admin/cats' ? 12 * 1024 * 1024 : 128 * 1024);
+      if (!(await M.allowed(mgr.perms, pathname, req.jtBody || {}))) return sendJson(res, 403, { error: 'এই অপশনের অনুমতি আপনার নেই' });
+    }
+    if (pathname === '/api/admin/me') return sendJson(res, 200, { perms: null });
+    if (req.method === 'POST' && pathname === '/api/admin/managers') {
+      return sendJson(res, 200, await require('./manager').manage(await readJson(req, 8192)));
+    }
 
     if (req.method === 'GET' && pathname === '/api/admin/config') {
       return sendJson(res, 200, currentView());
@@ -998,7 +1019,9 @@ async function handleApi(req, res, pathname) {
     }
 
     if (req.method === 'POST' && pathname === '/api/admin/pay') {
-      return sendJson(res, 200, await require('./wallet').admin(await readJson(req, 4096)));
+      const body = await readJson(req, 4096);
+      const out = await require('./wallet').admin(body);
+      return sendJson(res, 200, mgr ? require('./manager').filterPay(mgr.perms, body, out) : out);
     }
 
     if (req.method === 'POST' && pathname === '/api/admin/notice') {
@@ -1211,7 +1234,7 @@ function handle(req, res) {
     return handleApi(req, res, pathname);
   }
 
-  if (pathname === '/admin' || pathname === '/admin/') {
+  if (pathname === '/admin' || pathname === '/admin/' || pathname === '/manager' || pathname === '/manager/') {
     const f = path.join(ROOT_DIR, 'admin.html');
     return fs.readFile(f, function (err, data) {
       if (err) {

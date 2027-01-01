@@ -304,7 +304,10 @@ main.sm{max-width:520px;padding:0}
 'use strict';
 
 var $=function(s,r){return (r||document).querySelector(s)};
-var TOKEN_KEY='ffx_admin_token';
+var MGR=/^\/manager/.test(location.pathname);
+var TOKEN_KEY=MGR?'ffx_mgr_token':'ffx_admin_token';
+if(MGR){$('#loginForm h1').textContent='Manager Panel';$('#loginForm .sub').textContent='আপনার জিমেল আর পাসওয়ার্ড দিন';
+  $('#loginForm .pw').insertAdjacentHTML('beforebegin','<input class="inp" id="mgEmail" type="email" placeholder="Gmail" autocomplete="username" style="margin-bottom:10px">')}
 var state={token:null,cfg:null,tab:'site'};
 var ghT;
 
@@ -347,7 +350,7 @@ $('#loginForm').onsubmit=async function(e){
   if(!pw){err.textContent='Enter your password';return}
   btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
   try{
-    var r=await api('/api/admin/login',{password:pw});
+    var r=await api('/api/admin/login',MGR?{email:$('#mgEmail').value.trim(),password:pw}:{password:pw});
     state.token=r.token;saveToken(r.token,r.expires);
     $('#pw').value='';
     await enter();
@@ -363,6 +366,7 @@ function logout(silent){
 $('#fab').onclick=openMenu;
 
 async function enter(){
+  state.perms=(await api('/api/admin/me')).perms;
   state.cfg=await api('/api/admin/config');
 
   $('#login').classList.add('hidden');$('#app').classList.remove('hidden');
@@ -929,7 +933,7 @@ function drawProduct(b,key){
   }
   $('#login').classList.remove('hidden');
 })();
-window.AP={api:api,state:state,toast:toast,esc:esc};
+window.AP={api:api,state:state,toast:toast,esc:esc,editPay:editPay};
 })();
 </script>
 <script src="/admin-panel.js"></script>
