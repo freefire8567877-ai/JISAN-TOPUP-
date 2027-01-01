@@ -183,5 +183,11 @@
   "stock": [
     "custom|FRIDAY OFFER|WEEKLY",
     "custom|FRIDAY OFFER|MONTHLY"
-  ]
+  ],
+  "offers": {
+    "PREMIUM USER": {
+      "target": 5000,
+      "monthly": true
+    }
+  }
 }
