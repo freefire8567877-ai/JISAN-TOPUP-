@@ -133,14 +133,29 @@
       "items": [
         {
           "name": "PREMIUM USER",
-          "title": "WEEKLY Offer",
+          "title": "PREMIUM USER",
           "pill": "২ সেকেন্ডে টপআপ",
           "img": "cat-1798491346368-0-0.png",
           "packages": [
             {
+              "label": "25 DAMOND",
+              "name": "",
+              "price": 22
+            },
+            {
               "label": "WEEKLY",
               "name": "",
-              "price": 0
+              "price": 156
+            },
+            {
+              "label": "MONTHLY",
+              "name": "",
+              "price": 785
+            },
+            {
+              "label": "WEEKLY LITE",
+              "name": "",
+              "price": 42
             }
           ]
         },
