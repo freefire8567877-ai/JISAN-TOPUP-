@@ -105,25 +105,12 @@
     var w = document.createElement('a'); w.href = 'https://wa.me/' + num; w.target = '_blank'; w.rel = 'noopener'; w.setAttribute('data-wa', ''); w.textContent = 'WhatsApp';
     var ws = document.createElement('span'); ws.style.cssText = 'background:#25d366 url(/whatsapp.png) center/cover no-repeat;border-radius:50%'; w.appendChild(ws); menu.insertBefore(w, menu.firstChild);
   }
-  function support() {
-    if (document.getElementById('jtSupport')) return;
-    var c = X.contact || {}, href = function (s) { var a = document.querySelector(s), h = a && a.getAttribute('href'); return h && h !== '#' ? h : ''; };
-    var list = [['WhatsApp', href('#fab [data-wa]') || (c.whatsapp ? 'https://wa.me/' + c.whatsapp : ''), '#25d366', '💬'],
-      ['Telegram Channel', href('#fab [data-link="telegram-channel"]'), '#1e88e5', '✈️'], ['Telegram Group', href('#fab [data-link="telegram-group"]'), '#0ea5e9', '👥'],
-      ['YouTube', href('#fab [data-link="youtube-channel"]'), '#e53935', '▶'], ['Phone Call', c.phone ? 'tel:' + c.phone : '', '#0369a1', '📞'],
-      ['Messenger', c.messenger || '', '#a855f7', '💭'], ['Email', c.email ? 'mailto:' + c.email : '', '#f59e0b', '✉️']];
-    var o = document.createElement('div'); o.id = 'jtSupport';
-    o.innerHTML = '<div><b style="font-size:19px">🎧 Support</b>' + list.filter(function (r) { return r[1]; }).map(function (r) {
-      return '<a href="' + esc(r[1]) + '" target="_blank" rel="noopener"><i style="background:' + r[2] + '">' + r[3] + '</i>' + r[0] + '</a>'; }).join('') + '</div>';
-    o.onclick = function (e) { if (e.target === o || e.target.closest('a')) o.remove(); };
-    document.body.appendChild(o);
-  }
   document.addEventListener('click', function (e) {
     if (!e.target.closest('.jt-sup,.acc-sup')) return;
     e.preventDefault(); e.stopImmediatePropagation();
     var dr = document.querySelector('.pf-dr'); if (dr) dr.remove();
     var x = document.getElementById('accClose'); if (e.target.closest('.acc-sup') && x) x.click();
-    support();
+    location.hash = 'contact-us'; window.scrollTo(0, 0);
   }, true);
   setInterval(function () {
     var dr = document.querySelector('.pf-dr>div'); if (!dr || dr.querySelector('.jt-sup')) return;

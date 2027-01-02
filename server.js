@@ -617,9 +617,9 @@ function linkScript() {
 function waClient(url) {
   function link(cls, inner) { var a = document.createElement('a'); a.className = cls; a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = inner; return a; }
   var menu = document.querySelector('#fab .menu');
-  if (menu) { var w = link('', 'WhatsApp<span style="background:#25d366 url(/whatsapp.png) center/cover no-repeat;border-radius:50%;overflow:hidden"></span>'); w.setAttribute('data-wa', ''); menu.insertBefore(w, menu.firstChild); }
+  if (menu) { [].forEach.call(menu.querySelectorAll('[data-wa]'), function (x) { x.remove(); }); var w = link('', 'WhatsApp<span style="background:#25d366 url(/whatsapp.png) center/cover no-repeat;border-radius:50%;overflow:hidden"></span>'); w.setAttribute('data-wa', ''); menu.insertBefore(w, menu.firstChild); }
   var help = document.querySelectorAll('a.help');
-  [].forEach.call(help, function (h) { var a = link('help', '<span class="ti" style="background:none;padding:0;overflow:hidden;border-radius:50%"><img src="/whatsapp.png" alt="" style="width:100%;height:100%;display:block;border-radius:50%;object-fit:cover"></span><span><b>WhatsApp HelpLine</b><p>চ্যাট করতে চাপুন</p></span>'); a.setAttribute('data-wa', ''); h.parentNode.insertBefore(a, h.nextSibling); });
+  [].forEach.call(help, function (h) { var a = link('help', '<span class="ti" style="background:none;padding:0;overflow:hidden;border-radius:50%"><img src="/whatsapp.png" alt="" style="width:100%;height:100%;display:block;border-radius:50%;object-fit:cover"></span><span><b>WhatsApp HelpLine</b><p>চ্যাট করতে চাপুন</p></span>'); a.setAttribute('data-wa', ''); var v = h.querySelector('b svg'), go = h.querySelector('.go'); if (v) a.querySelector('b').append(' ', v.cloneNode(true)); if (go) a.appendChild(go.cloneNode(true)); h.parentNode.insertBefore(a, h.nextSibling); });
 }
 
 // নতুন কার্ড ডিজাইন ও নোটিস বার

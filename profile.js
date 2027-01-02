@@ -66,6 +66,13 @@
         return '<div style="display:flex;gap:14px;align-items:center;padding:14px;margin-top:12px;border-radius:16px;border:1px solid #eef2fb;box-shadow:0 6px 18px rgba(30,64,175,.07)"><span style="width:46px;height:46px;flex:none;border-radius:13px;background:#eaf1ff;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:#1d6ff2"><path fill-rule="evenodd" d="' + x[2] + '"/></svg></span><span style="min-width:0"><small style="color:#64748b">' + x[0] + '</small><br><b style="font-size:16px;word-break:break-all">' + esc(x[1]) + '</b></span></div>';
       }).join('') + '</div>' +
       '<div style="padding:20px 14px;border-top:1px solid #e2e8f0;color:#334155"><img src="' + esc((document.querySelector('header .logo img') || {}).src || '') + '" alt="JISAN TOPUP" style="height:52px;max-width:80%;object-fit:contain"><h3 style="margin:14px 0 2px">Games TopUp</h3><b>Fast, Safe &amp; Reliable Game Top-Up</b><h4 style="margin:14px 0 4px">নোটিশ:</h4><div style="line-height:1.7">যেকোনো অর্ডার-সংক্রান্ত সমস্যার জন্য Telegram-এ অর্ডারের স্ক্রিনশট এবং পেমেন্টের ট্রানজেকশন আইডি লিখে মেসেজ দিন।</div></div>');
+    // নোটিশের পরে হোম পেজের Contact Us থেকে একদম নিচ পর্যন্ত অংশের কপি
+    var h = document.querySelector('#siteFooter .wrap>h2');
+    if (h) {
+      var ft = document.createElement('footer'); ft.style.cssText = 'margin:0;padding:0;border:0';
+      for (var n = h; n; n = n.nextElementSibling) ft.appendChild(n.cloneNode(true));
+      ac.querySelector(':scope>.pf-root').appendChild(ft);
+    }
     var S = { pending: 'PENDING', waiting: 'VERIFYING', approved: 'COMPLETED', rejected: 'REJECTED' };
     var td = 'border:1px solid #e5e7eb;padding:18px 4px;', th = td + 'background:#e5e7eb;color:#475569;font-weight:600';
     var total = d.history.reduce(function (n, t) { return n + (t.status === 'approved' ? t.amount : 0); }, 0);
