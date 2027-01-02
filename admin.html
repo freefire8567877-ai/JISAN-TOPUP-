@@ -247,6 +247,7 @@ main.sm{max-width:520px;padding:0}
 .s-sec{margin:28px 7px 16px}.s-sec h3{color:#0f172a;text-transform:uppercase;font-family:Roboto,Inter,system-ui,sans-serif;letter-spacing:-.6px}.s-sec h3 b{color:#1d4ed8}.s-grid{gap:11px;padding:0 7px}.s-card{border:1px solid #c3d4ef;border-radius:12px;box-shadow:0 5px 0 #92add9,0 12px 20px rgba(30,64,175,.1)}.s-card .cl{min-height:46px;font-weight:500;font-size:13px;color:#1e293b;text-transform:none}
 </style>
 <script>(function(){var m=/^\/manager/.test(location.pathname),l=document.createElement('link');l.rel='manifest';l.href=m?'/manager-app.json':'/admin-app.json';document.head.appendChild(l);
+var ic=document.createElement('link');ic.rel='icon';ic.type='image/png';ic.sizes='192x192';ic.href=m?'/manager-icon-192.png':'/admin-icon-192.png';document.head.appendChild(ic);
 var a=document.createElement('link');a.rel='apple-touch-icon';a.href=m?'/manager-icon-192.png':'/admin-icon-192.png';document.head.appendChild(a);
 var ev=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});

@@ -23,6 +23,11 @@ addEventListener('DOMContentLoaded',function(){dom=true});setTimeout(off,7000);a
 <link rel="icon" type="image/png" sizes="192x192" href="/jisan-app-192.png">
 <link rel="apple-touch-icon" href="/jisan-app-192.png">
 <meta property="og:image" content="https://jisantopup.cyou/Main%20logo.jpg">
+<script>(function(){var inn=false;try{inn=localStorage.getItem('jt_in')==='1';if(!inn)localStorage.removeItem('jt_wal')}catch(e){}
+if(inn)document.documentElement.classList.add('jt-in');
+window.jtCache=function(uid){try{var c=JSON.parse(localStorage.getItem('jt_wal'));return c&&(!uid||c.uid===uid)?c.d:null}catch(e){return null}};
+var f=window.fetch;window.fetch=function(u){return f.apply(this,arguments).then(function(r){if(u==='/api/wallet'&&r.ok)r.clone().json().then(function(j){var uid=firebase.auth().currentUser.uid,d=window.jtCache(uid)||{};for(var k in j)d[k]=j[k];localStorage.setItem('jt_wal',JSON.stringify({uid:uid,d:d}));var w=document.querySelector('a.wallet');if(w&&typeof j.balance==='number')w.lastChild.textContent=j.balance+'৳'}).catch(function(){});return r})}})();</script>
+<style>html.jt-in #orEmpty{display:none!important}</style>
 <title>JISAN TOPUP - Free Fire Diamond Top Up BD</title>
 <meta name="description" content="JISAN TOPUP থেকে কম দামে Free Fire Diamond, UID Top Up, Weekly ও Monthly টপ আপ করুন। দ্রুত ডেলিভারি।">
 <link rel="canonical" href="https://jisantopup.cyou/">
@@ -970,7 +975,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
   <div class="wrap hd">
     <a class="logo" href="#"><img src="Main logo.jpg" alt="JISAN TOPUP" data-site-logo></a>
     <div class="hr">
-      <a class="wallet" href="#add-money"><svg class="i"><use href="#wal"/></svg>0৳</a>
+      <a class="wallet" href="#add-money"><svg class="i"><use href="#wal"/></svg>0৳</a><script>(function(){if(!document.documentElement.classList.contains('jt-in'))return;var d=window.jtCache();document.querySelector('a.wallet').lastChild.textContent=d&&typeof d.balance==='number'?d.balance+'৳':'…৳'})();</script>
       <a class="avatar" href="#account" id="avBtn" aria-label="Profile"><div class="av-inner"><svg class="i"><use href="#user"/></svg></div></a>
     </div>
   </div>
@@ -2958,7 +2963,10 @@ setInterval(fetchFreshAccountConfig, 15000);
     $('acBal').textContent=bal;
     $('acOrders').textContent=p.orders||0;
     $('acCodes').textContent=p.codes||0;
-    var w=document.querySelector('.wallet'); if(w&&w.lastChild) w.lastChild.textContent=bal+'৳';
+    var w=document.querySelector('.wallet');
+    // তথ্য না এলে 0 না দেখিয়ে সেভ করা ব্যালেন্স
+    var hb=bal, jc=window.jtCache&&window.jtCache(); if(p.balance==null && document.documentElement.classList.contains('jt-in')) hb=jc&&jc.balance!=null?jc.balance:'…';
+    if(w&&w.lastChild) w.lastChild.textContent=hb+'৳';
     if(p.avatar){
       $('acAvatar').innerHTML=''; var im=document.createElement('img'); im.src=p.avatar; im.alt='Profile'; $('acAvatar').appendChild(im);
       var small=document.querySelector('#avBtn .av-inner'); if(small){ small.innerHTML=''; var i2=document.createElement('img'); i2.src=p.avatar; i2.alt='Profile'; i2.style.cssText='width:100%;height:100%;border-radius:50%;object-fit:cover'; small.appendChild(i2); }

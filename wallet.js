@@ -35,12 +35,14 @@ async function autoLike(id, item, player) {
 
 // স্টক আর বিশেষ অফারের নিয়ম
 const month = (t) => new Date(t + 6 * 36e5).toISOString().slice(0, 7);
+// অনুমোদিত মোট ডিপোজিট (অফার আনলকের হিসাব)
+const deposited = async (uid) => list((await ref('topups').orderByChild('uid').equalTo(uid).once('value')).val()).filter((t) => t.status === 'approved').reduce((n, t) => n + Number(t.amount || 0), 0);
 async function canBuy(uid, item) {
   if (item.out) throw new Error('এই প্যাকেজটা এখন স্টকে নেই');
   if (!item.offer) return;
   const mine = list((await ref('orders').orderByChild('uid').equalTo(uid).once('value')).val()).filter((o) => o.status !== 'cancelled');
-  const spent = mine.reduce((n, o) => n + o.price, 0);
-  if (spent < item.offer.target) throw new Error('এই অফার আনলক করতে আরও ৳' + (item.offer.target - spent) + ' টপ আপ করতে হবে');
+  const paid = await deposited(uid);
+  if (paid < item.offer.target) throw new Error('এই অফার আনলক করতে আরও ৳' + (item.offer.target - paid) + ' ডিপোজিট করতে হবে');
   if (item.offer.monthly && mine.some((o) => o.product === item.product && month(o.at) === month(Date.now()))) throw new Error('এই অফার এই মাসে একবার নেওয়া হয়ে গেছে');
 }
 
@@ -113,7 +115,7 @@ async function user(action, token, body, priceOf) {
   const orders = await myOrders(), good = orders.filter((o) => o.status !== 'cancelled');
   const sum = (a) => a.reduce((n, o) => n + o.price, 0);
   if (u.picture && me.photo !== u.picture) await ref('users/' + u.uid + '/photo').set(u.picture);
-  return { orders: good.length, spent: sum(good), weekly: sum(good.filter((o) => Date.now() - o.at < 7 * 864e5)), orderList: orders.slice(0, 30), pin: me.pin, balance: (await val('wallet/' + u.uid)) || 0, numbers: (await val('numbers')) || {}, history: await mine() };
+  return { orders: good.length, deposited: await deposited(u.uid), spent: sum(good), weekly: sum(good.filter((o) => Date.now() - o.at < 7 * 864e5)), orderList: orders.slice(0, 30), pin: me.pin, balance: (await val('wallet/' + u.uid)) || 0, numbers: (await val('numbers')) || {}, history: await mine() };
 }
 
 const log = (type, msg) => ref('logs').push ? ref('logs/' + ref('logs').push().key).set({ type, msg, at: Date.now() }) : null;

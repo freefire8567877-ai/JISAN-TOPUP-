@@ -52,7 +52,14 @@
         (o.status === 'cancelled' ? '<div style="margin-top:10px;padding:12px;border-radius:12px;background:#fef2f2;color:#991b1b"><b>বাতিলের কারণ:</b> ' + esc(o.reason || 'উল্লেখ করা হয়নি') + '<br><small>টাকা ওয়ালেটে ফেরত দেওয়া হয়েছে</small></div>' : '') + '</div>';
     }).join('') || '<p>এখনো কোনো অর্ডার নেই</p>');
   }
-  function refresh() { if (user && location.hash === '#my-orders') api({}).then(show).catch(function (x) { alert(x.message); }); }
+  function refresh() {
+    if (!user || location.hash !== '#my-orders') return;
+    // আগে সেভ করা অর্ডার দেখাও, তারপর নতুনটা আনো
+    var c = window.jtCache && window.jtCache(user.uid);
+    if (c && c.orderList) show(c);
+    else { var v = document.getElementById('orView'); if (!v.querySelector(':scope>.or-root')) { show({ orderList: [] }); v.querySelector(':scope>.or-root>p').textContent = 'লোড হচ্ছে...'; } }
+    api({}).then(show).catch(function (x) { alert(x.message); });
+  }
   var t = setInterval(function () {
     if (!window.firebase || !firebase.apps || !firebase.apps.length || !firebase.auth) return;
     clearInterval(t);

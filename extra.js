@@ -32,25 +32,45 @@
 
   // বিশেষ অফারের লক প্যানেল
   function offer() {
-    var m = document.querySelector('main[data-card]'); if (!m || m.querySelector('.jt-lock')) return;
+    var m = document.querySelector('main[data-card]'); if (!m) return;
     var name = m.dataset.card, o = X.offers[name]; if (!o) return;
-    var p = document.createElement('div'); p.className = 'jt-lock';
-    p.style.cssText = 'background:#fff;color:#1f2937;border:1px solid #1250bd;border-radius:18px;overflow:hidden;margin:0 0 14px';
-    var hero = m.querySelector('.pv-hero'); hero.parentNode.insertBefore(p, hero.nextSibling);
+    var u = window.firebase && firebase.apps && firebase.apps.length && firebase.auth().currentUser;
+    var inn = document.documentElement.classList.contains('jt-in');
+    // ফোনে সেভ করা হিসাব থেকে সাথে সাথে লক বা আনলক
+    var d = (u || inn) && window.jtCache ? window.jtCache(u ? u.uid : '') : (u || inn ? null : { deposited: 0 });
+    var p = m.querySelector('.jt-lock');
+    if (!p) {
+      p = document.createElement('div'); p.className = 'jt-lock';
+      p.style.cssText = 'background:#fff;color:#1f2937;border:1px solid #1250bd;border-radius:18px;overflow:hidden;margin:0 0 14px';
+      var hero = m.querySelector('.pv-hero'); hero.parentNode.insertBefore(p, hero.nextSibling);
+    }
+    // পেজ খোলার সময় একবার নতুন হিসাব আনা (লগইন লোড হওয়া পর্যন্ত অপেক্ষা)
+    if (u && !p.dataset.asked) {
+      p.dataset.asked = '1';
+      u.getIdToken().then(function (t) { return fetch('/api/wallet', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: '{}' }); })
+        .then(function (r) { return r.json(); }).then(function (j) { if (j.deposited !== undefined) { p.fresh = j; offer(); stock(); } }).catch(function () {});
+    }
+    d = p.fresh || d;
+    // হিসাব জানার আগে লক বা আনলক কোনোটাই দেখাবে না
+    if (!d || d.deposited === undefined) {
+      m.dataset.locked = '';
+      if (p.dataset.state !== 'wait') { p.dataset.state = 'wait'; p.innerHTML = '<div style="padding:18px;text-align:center;font-weight:700;color:#1250bd">অফার যাচাই হচ্ছে...</div>'; }
+      return;
+    }
+    var ym = function (t) { return new Date(t + 6 * 36e5).toISOString().slice(0, 7); };
+    var used = !!o.monthly && (d.orderList || []).some(function (x) { return x.product === name && x.status !== 'cancelled' && ym(x.at) === ym(Date.now()); });
+    var spent = d.deposited || 0, state = spent + '|' + used;
+    m.dataset.locked = spent >= o.target && !used ? '' : '1';
+    if (p.dataset.state === state) return;
+    p.dataset.state = state; draw(spent, used);
     function draw(spent, used) {
       var pct = Math.min(100, Math.floor(spent / o.target * 100)), open = spent >= o.target && !used;
-      m.dataset.locked = open ? '' : '1';
       var box = function (t, v, c) { return '<div style="flex:1;border:1px solid #fde2d0;border-radius:12px;padding:12px"><small style="color:#d97706">' + t + '</small><br><b style="font-size:21px;color:' + c + '">৳' + v + '</b></div>'; };
-      p.innerHTML = '<div style="background:#1250bd;color:#fff;padding:13px;font-weight:700;text-align:center">' + (open ? '🔓 অফারটি আপনার জন্য আনলক হয়েছে' : used ? '✓ এই মাসের অফার নেওয়া হয়েছে' : '🔒 এই প্রোডাক্টটি শুধু বিশেষ ইউজারদের জন্য') + '</div><div style="padding:14px"><div style="margin-bottom:10px">মোট <b style="color:#ea580c">৳' + o.target + '</b> বা তার বেশি টপ আপ করলে আনলক হবে' + (o.monthly ? '। মাসে একবার নেওয়া যাবে।' : '।') + '</div><div style="display:flex;gap:10px">' + box('আপনার মোট খরচ', spent, '#16a34a') + box('আনলক টার্গেট', o.target, '#ea580c') + '</div><div style="display:flex;justify-content:space-between;margin:12px 0 6px;font-weight:700;color:#b45309"><span>অগ্রগতি</span><span>' + pct + '%</span></div><div style="height:12px;border-radius:99px;background:#fef3c7"><div style="height:100%;width:' + pct + '%;border-radius:99px;background:#1250bd;transition:width .8s"></div></div>' + (spent < o.target ? '<div style="margin-top:12px;padding:10px;border-radius:10px;background:#fff7ed">আরও <b style="color:#ea580c">' + (o.target - spent) + ' টাকার</b> টপ আপ করলেই আনলক হবে!</div>' : '') + '</div>';
+      p.innerHTML = '<div style="background:#1250bd;color:#fff;padding:13px;font-weight:700;text-align:center">' + (open ? '🔓 অফারটি আপনার জন্য আনলক হয়েছে' : used ? '✓ এই মাসের অফার নেওয়া হয়েছে' : '🔒 এই প্রোডাক্টটি শুধু বিশেষ ইউজারদের জন্য') + '</div><div style="padding:14px"><div style="margin-bottom:10px">মোট <b style="color:#ea580c">৳' + o.target + '</b> বা তার বেশি ডিপোজিট করলে আনলক হবে' + (o.monthly ? '। মাসে একবার নেওয়া যাবে।' : '।') + '</div><div style="display:flex;gap:10px">' + box('আপনার মোট ডিপোজিট', spent, '#16a34a') + box('আনলক টার্গেট', o.target, '#ea580c') + '</div><div style="display:flex;justify-content:space-between;margin:12px 0 6px;font-weight:700;color:#b45309"><span>অগ্রগতি</span><span>' + pct + '%</span></div><div style="height:12px;border-radius:99px;background:#fef3c7"><div style="height:100%;width:' + pct + '%;border-radius:99px;background:#1250bd;transition:width .8s"></div></div>' + (spent < o.target ? '<div style="margin-top:12px;padding:10px;border-radius:10px;background:#fff7ed">আরও <b style="color:#ea580c">' + (o.target - spent) + ' টাকা</b> ডিপোজিট করলেই আনলক হবে!</div>' : '') + '</div>';
     }
-    draw(0, false);
-    var u = window.firebase && firebase.apps.length && firebase.auth().currentUser;
-    if (u) u.getIdToken().then(function (t) { return fetch('/api/wallet', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: '{}' }); })
-      .then(function (r) { return r.json(); }).then(function (d) {
-        var ym = function (t) { return new Date(t + 6 * 36e5).toISOString().slice(0, 7); };
-        draw(d.spent || 0, !!o.monthly && (d.orderList || []).some(function (x) { return x.product === name && x.status !== 'cancelled' && ym(x.at) === ym(Date.now()); }));
-      }).catch(function () {});
   }
+  // কার্ডে চাপ দিলে সাথে সাথে ঠিক অবস্থা
+  document.addEventListener('click', function () { setTimeout(function () { offer(); stock(); }, 0); });
   setInterval(function () { stock(); offer(); }, 400);
 
   // Contact Us পেজ: নতুন অপশনগুলো আগের কার্ডের ডিজাইনেই, আর অ্যাডমিনের সাজানো ক্রমে
@@ -72,19 +92,42 @@
   }
 
   // প্রোফাইল মেনুতে Log Out-এর নিচে বড় Support বাটন: হেডফোন মেনুটাই খোলে
-  var fab = document.getElementById('fab'), fm = fab && fab.querySelector('.menu');
-  if (fm) [['phone', 'Call', 'tel:', '#0ea5e9', '📞'], ['whatsapp', 'WhatsApp', 'https://wa.me/', '#25d366 url(/whatsapp.png) center/cover', ''], ['messenger', 'Messenger', '', '#a855f7', '💬'], ['email', 'Email', 'mailto:', '#f59e0b', '✉️']].forEach(function (r) {
-    var v = (X.contact || {})[r[0]]; if (!v || (r[0] === 'whatsapp' && fm.querySelector('[data-wa]'))) return;
-    var a = document.createElement('a'); a.href = r[2] + v; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r[1];
-    var s = document.createElement('span'); s.style.cssText = 'background:' + r[3] + ';display:inline-flex;align-items:center;justify-content:center'; s.textContent = r[4]; a.appendChild(s); fm.insertBefore(a, fm.firstChild);
-  });
+  var fab = document.getElementById('fab');
+  // হেডফোন বাটনে শুধু WhatsApp, Telegram, Join Group
+  var fcss = document.createElement('style');
+  fcss.textContent = '#fab .menu>a:not([data-wa]):not([data-link="telegram-channel"]):not([data-link="telegram-group"]){display:none!important}' +
+    '#jtSupport{position:fixed;inset:0;z-index:6000;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center}#jtSupport>div{background:#fff;color:#0f172a;width:100%;max-width:440px;max-height:85vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}' +
+    '#jtSupport a{display:flex;align-items:center;gap:14px;padding:14px;margin-top:10px;border:1px solid #e2e8f0;border-radius:16px;font-weight:700;color:#0f172a;text-decoration:none}#jtSupport i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:20px;color:#fff}';
+  document.head.appendChild(fcss);
+  // Contact অপশনে দেওয়া নম্বর থাকলেও হেডফোন বাটনে WhatsApp দেখাবে
+  var menu = fab && fab.querySelector('.menu'), num = (X.contact || {}).whatsapp;
+  if (menu && num && !menu.querySelector('[data-wa]')) {
+    var w = document.createElement('a'); w.href = 'https://wa.me/' + num; w.target = '_blank'; w.rel = 'noopener'; w.setAttribute('data-wa', ''); w.textContent = 'WhatsApp';
+    var ws = document.createElement('span'); ws.style.cssText = 'background:#25d366 url(/whatsapp.png) center/cover no-repeat;border-radius:50%'; w.appendChild(ws); menu.insertBefore(w, menu.firstChild);
+  }
+  function support() {
+    if (document.getElementById('jtSupport')) return;
+    var c = X.contact || {}, href = function (s) { var a = document.querySelector(s), h = a && a.getAttribute('href'); return h && h !== '#' ? h : ''; };
+    var list = [['WhatsApp', href('#fab [data-wa]') || (c.whatsapp ? 'https://wa.me/' + c.whatsapp : ''), '#25d366', '💬'],
+      ['Telegram Channel', href('#fab [data-link="telegram-channel"]'), '#1e88e5', '✈️'], ['Telegram Group', href('#fab [data-link="telegram-group"]'), '#0ea5e9', '👥'],
+      ['YouTube', href('#fab [data-link="youtube-channel"]'), '#e53935', '▶'], ['Phone Call', c.phone ? 'tel:' + c.phone : '', '#0369a1', '📞'],
+      ['Messenger', c.messenger || '', '#a855f7', '💭'], ['Email', c.email ? 'mailto:' + c.email : '', '#f59e0b', '✉️']];
+    var o = document.createElement('div'); o.id = 'jtSupport';
+    o.innerHTML = '<div><b style="font-size:19px">🎧 Support</b>' + list.filter(function (r) { return r[1]; }).map(function (r) {
+      return '<a href="' + esc(r[1]) + '" target="_blank" rel="noopener"><i style="background:' + r[2] + '">' + r[3] + '</i>' + r[0] + '</a>'; }).join('') + '</div>';
+    o.onclick = function (e) { if (e.target === o || e.target.closest('a')) o.remove(); };
+    document.body.appendChild(o);
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.jt-sup,.acc-sup')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var dr = document.querySelector('.pf-dr'); if (dr) dr.remove();
+    var x = document.getElementById('accClose'); if (e.target.closest('.acc-sup') && x) x.click();
+    support();
+  }, true);
   setInterval(function () {
-    var dr = document.querySelector('.pf-dr>div'); if (!dr || !fab || dr.querySelector('.jt-sup')) return;
+    var dr = document.querySelector('.pf-dr>div'); if (!dr || dr.querySelector('.jt-sup')) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'jt-sup'; b.textContent = '🎧 Support';
-    b.onclick = function (e) {
-      e.stopPropagation(); dr.parentNode.remove();
-      setTimeout(function () { var fb = document.getElementById('fb'); if (fb && !fm.offsetParent || getComputedStyle(fm).visibility === 'hidden' || getComputedStyle(fm).opacity === '0') fb.click(); }, 60);
-    };
     dr.appendChild(b);
   }, 200);
 

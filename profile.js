@@ -74,6 +74,8 @@
       '<tr><td style="' + td + 'text-align:right;font-weight:700">Total:</td><td style="' + td + 'font-weight:700">' + total + '</td><td></td></tr></table></div>');
   }
   function load() {
+      var saved = !d && window.jtCache && window.jtCache(u.uid);
+      if (saved && saved.history && saved.pin) { d = saved; render(); window.jtReady = true; }
     return u.getIdToken().then(function (t) { return fetch('/api/wallet', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: '{}' }); })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error); d = j; render(); window.jtReady = true; var w = document.querySelector('a.wallet'); if (w) w.lastChild.textContent = d.balance + '৳'; }); })
       .catch(function (e) { window.jtReady = true; swap(ac, '<div class="pf">' + esc(e.message) + '</div>'); });
