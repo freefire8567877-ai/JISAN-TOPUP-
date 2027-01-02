@@ -16,7 +16,23 @@
   $('emIn').onclick = function () { creds('signInWithEmailAndPassword'); };
   $('emUp').onclick = function () { if (!$('emMail').value || !$('emPass').value) return toast('Enter Gmail and a new password, then tap Registration'); creds('createUserWithEmailAndPassword'); };
   $('emForgot').onclick = function () { if (need()) run(auth.sendPasswordResetEmail($('emMail').value.trim()).then(function () { toast('রিসেট লিংক ইমেইলে পাঠানো হয়েছে'); })); };
-  $('lgGoogle').onclick = function () { if (need()) run(auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())); };
+  // Google বাটনে চাপার সাথে সাথে পুরো স্ক্রিনে "Please wait...", যাতে জিমেল বাছাইয়ের পর লগইন পেজ আর না দেখায়
+  function waitScreen() {
+    var w = document.createElement('div'); w.id = 'jt-wait';
+    w.style.cssText = 'position:fixed;inset:0;z-index:5000;background:#f4f7fd;color:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;font-size:20px';
+    w.innerHTML = '<span>Please wait...</span><button type="button" style="visibility:hidden;border:0;background:none;color:#64748b;font-size:15px">বাতিল করুন</button>';
+    var b = w.querySelector('button'); b.onclick = function () { w.remove(); };
+    setTimeout(function () { b.style.visibility = 'visible'; }, 10000);
+    document.body.appendChild(w); return w;
+  }
+  $('lgGoogle').onclick = function () {
+    if (!need()) return;
+    var w = waitScreen();
+    run(auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(
+      function () { setTimeout(function () { w.remove(); }, 800); },
+      function (e) { w.remove(); if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') throw e; }
+    ));
+  };
   // লগইন ছাড়া কোনো প্যাকেজে চাপ দিলে সরাসরি লগইন পেজ
   document.addEventListener('click', function (e) {
     if (!e.target.closest('.pk')) return;

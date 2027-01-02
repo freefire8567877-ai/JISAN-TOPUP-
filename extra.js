@@ -136,7 +136,7 @@
     if (!window.firebase || !firebase.apps || !firebase.apps.length || !firebase.auth) return;
     clearInterval(wt);
     firebase.auth().onAuthStateChanged(function (u) {
-      if (u && was === null) {
+      if (u && was === null && !document.getElementById('jt-wait')) {
         var w = document.createElement('div'); w.id = 'jt-wait'; w.textContent = 'Please wait...';
         w.style.cssText = 'position:fixed;left:0;right:0;top:76px;bottom:0;z-index:2500;background:#f4f7fd;color:#0f172a;text-align:center;padding-top:28px;font-size:20px';
         document.body.appendChild(w); setTimeout(function () { w.remove(); }, 1200);
