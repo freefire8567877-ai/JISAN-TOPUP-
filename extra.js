@@ -71,18 +71,21 @@
     [].slice.call(ct.querySelectorAll('.ct-card')).sort(function (a, b) { var x = order.indexOf(key(a)), y = order.indexOf(key(b)); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); }).forEach(function (a) { a.parentNode.appendChild(a); });
   }
 
-  // প্রোফাইল মেনুতে Log Out-এর নিচে বড় Support বাটন
+  // প্রোফাইল মেনুতে Log Out-এর নিচে বড় Support বাটন: হেডফোন মেনুটাই খোলে
+  var fab = document.getElementById('fab'), fm = fab && fab.querySelector('.menu');
+  if (fm) [['phone', 'Call', 'tel:', '#0ea5e9', '📞'], ['whatsapp', 'WhatsApp', 'https://wa.me/', '#25d366 url(/whatsapp.png) center/cover', ''], ['messenger', 'Messenger', '', '#a855f7', '💬'], ['email', 'Email', 'mailto:', '#f59e0b', '✉️']].forEach(function (r) {
+    var v = (X.contact || {})[r[0]]; if (!v || (r[0] === 'whatsapp' && fm.querySelector('[data-wa]'))) return;
+    var a = document.createElement('a'); a.href = r[2] + v; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r[1];
+    var s = document.createElement('span'); s.style.cssText = 'background:' + r[3] + ';display:inline-flex;align-items:center;justify-content:center'; s.textContent = r[4]; a.appendChild(s); fm.insertBefore(a, fm.firstChild);
+  });
   setInterval(function () {
-    var dr = document.querySelector('.pf-dr>div'); if (!dr || !ct || dr.querySelector('.jt-sup')) return;
-    var b = document.createElement('button'), list = document.createElement('div'); b.type = 'button'; b.className = 'jt-sup'; b.textContent = '🎧 Support'; list.hidden = true;
-    [].forEach.call(ct.querySelectorAll('.ct-card'), function (a) {
-      if (getComputedStyle(a).display === 'none' || a.getAttribute('href') === '#') return;
-      var l = document.createElement('a'); l.href = a.getAttribute('href'); l.target = '_blank'; l.rel = 'noopener'; l.textContent = a.querySelector('.ct-tx b').textContent;
-      l.style.cssText = 'display:block;margin-top:8px;padding:12px 14px;border-radius:12px;color:#fff;font-weight:700;background:linear-gradient(110deg,' + (a.style.getPropertyValue('--c1') || '#229ed9') + ',' + (a.style.getPropertyValue('--c2') || '#0b78b8') + ')';
-      list.appendChild(l);
-    });
-    b.onclick = function (e) { e.stopPropagation(); list.hidden = !list.hidden; if (!list.hidden) list.scrollIntoView({ block: 'nearest' }); };
-    dr.appendChild(b); dr.appendChild(list);
+    var dr = document.querySelector('.pf-dr>div'); if (!dr || !fab || dr.querySelector('.jt-sup')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'jt-sup'; b.textContent = '🎧 Support';
+    b.onclick = function (e) {
+      e.stopPropagation(); dr.parentNode.remove();
+      setTimeout(function () { var fb = document.getElementById('fb'); if (fb && !fm.offsetParent || getComputedStyle(fm).visibility === 'hidden' || getComputedStyle(fm).opacity === '0') fb.click(); }, 60);
+    };
+    dr.appendChild(b);
   }, 200);
 
   // Gmail দিয়ে লগইনের পর "Please wait..."

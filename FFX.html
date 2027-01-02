@@ -2,7 +2,14 @@
 <html lang="bn">
 <head>
 <style>html.jt-boot:after{content:"";position:fixed;inset:0;background:#fff;z-index:2147483647}</style>
-<script>(function(){var d=document.documentElement,off=function(){d.classList.remove('jt-boot')};d.classList.add('jt-boot');addEventListener('DOMContentLoaded',function(){setTimeout(off,400)});setTimeout(off,4000);addEventListener('beforeunload',function(){d.classList.add('jt-boot');setTimeout(off,4000)});addEventListener('pageshow',function(e){if(e.persisted)off()})})();</script>
+<script>(function(){var d=document.documentElement,done=false,dom=false,auth=null,user=null;d.classList.add('jt-boot');
+function off(){done=true;d.classList.remove('jt-boot')}
+function need(){var h=location.hash;return user&&(h==='#account'||h==='#my-transaction')?!!window.jtReady:user&&h==='#my-orders'?!!document.querySelector('.or-root'):true}
+var t=setInterval(function(){if(done)return clearInterval(t);if(!dom)return;
+if(!window.firebase_config)return off();
+if(!auth&&window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth){auth=1;firebase.auth().onAuthStateChanged(function(u){if(auth!==2){user=u;auth=2}})}
+if(auth===2&&need())requestAnimationFrame(off)},30);
+addEventListener('DOMContentLoaded',function(){dom=true});setTimeout(off,7000);addEventListener('pageshow',function(e){if(e.persisted)off()})})();</script>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#1250bd">
 <script>addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.jtBip=e;});</script>

@@ -22,7 +22,7 @@
     '.rk-av{position:relative;display:inline-flex;padding:5px;border-radius:50%}.rk-av:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#1250bd,#38bdf8,#8b5cf6,#fbbf24,#1250bd);animation:rk-spin 4s linear infinite}.rk-av>*{position:relative;border:3px solid #fff;box-sizing:border-box}' +
     '@keyframes rk-me{50%{background-position:100% 100%}}@keyframes rk-blob{50%{transform:translate(26px,18px) scale(1.2)}}@keyframes rk-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.rk-me,.rk-me>u,.rk-av:before{animation:none}}';
   // ✦ ফোটা তারা বন্ধ, ওয়ালেট কার্ড চিকন
-  st.textContent += '.rk-hero>u{display:none!important}.pf.rk-wallet{padding:12px 16px!important}.rk-wallet .rk-bal{font-size:28px!important;line-height:1.15!important;margin:0 0 8px!important}.rk-wallet .rk-coin{width:36px!important;height:36px!important;font-size:18px!important;top:12px!important;right:14px!important}.rk-wallet .pf-btn{padding:9px!important;font-size:14px;border-radius:10px!important}';
+  st.textContent += '.rk-hero>u{display:none!important}';
   st.textContent += '.pf.rk-wallet{position:relative;overflow:hidden;color:#fff;border:0;background:linear-gradient(120deg,#0b2a66,#1250bd,#2f86ff,#1250bd);background-size:300% 300%;animation:rk-bg 6s ease infinite;box-shadow:0 12px 28px rgba(18,80,189,.35)}' +
     '.rk-wallet:before{content:"";position:absolute;right:-45px;top:-55px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.12)}.rk-wallet:after{content:"";position:absolute;top:-20%;bottom:-20%;left:-100px;width:45px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);animation:rk-sh 3s infinite;pointer-events:none}' +
     '.rk-bal{font-size:40px;font-weight:800;margin:4px 0 14px}.rk-coin{position:absolute;right:20px;top:18px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:25px;font-weight:800;color:#6b4300;background:linear-gradient(145deg,#fff3b0,#f5b000);border:3px solid #ffe27a;animation:rk-fl 2.4s ease-in-out infinite}.rk-wallet .pf-btn{position:relative;z-index:1;background:#fff;color:#1250bd;font-weight:800;box-shadow:0 6px 16px rgba(0,0,0,.2)}';
@@ -74,10 +74,9 @@
       '<tr><td style="' + td + 'text-align:right;font-weight:700">Total:</td><td style="' + td + 'font-weight:700">' + total + '</td><td></td></tr></table></div>');
   }
   function load() {
-    if (!d) swap(ac, '<div style="text-align:center;padding:18px;font-size:19px">Please wait...</div>');
     return u.getIdToken().then(function (t) { return fetch('/api/wallet', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: '{}' }); })
-      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error); d = j; render(); var w = document.querySelector('a.wallet'); if (w) w.lastChild.textContent = d.balance + '৳'; }); })
-      .catch(function (e) { swap(ac, '<div class="pf">' + esc(e.message) + '</div>'); });
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error); d = j; render(); window.jtReady = true; var w = document.querySelector('a.wallet'); if (w) w.lastChild.textContent = d.balance + '৳'; }); })
+      .catch(function (e) { window.jtReady = true; swap(ac, '<div class="pf">' + esc(e.message) + '</div>'); });
   }
   function drawer() {
     var o = document.createElement('div'); o.className = 'pf-dr';
