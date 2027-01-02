@@ -1,12 +1,15 @@
 (function () {
   var X = window.JTX || { out: [], offers: {}, contact: {} };
   var css = document.createElement('style');
-  css.textContent = '.pk.jt-out{position:relative;pointer-events:none;opacity:.65}.pk.jt-out:after{content:"Out of stock";position:absolute;top:-6px;right:6px;background:#6b8fd0;color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px}' +
+  css.textContent = '.pk.jt-locked{position:relative;pointer-events:none}.pk.jt-locked:before{content:"🔒";position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-size:26px;border-radius:inherit;background:rgba(226,232,240,.78)}' +
+    '.pk.jt-out{position:relative;pointer-events:none;opacity:.65}.pk.jt-out:after{content:"Out of stock";position:absolute;top:-6px;right:6px;background:#6b8fd0;color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px}' +
     '.quick{gap:10px!important}.quick .q{padding:6px 12px!important;gap:9px!important;border-radius:9px!important}.quick .q .ic{width:28px!important;height:28px!important;font-size:14px!important}.quick .q b{font-size:13px!important;white-space:nowrap}.quick .q small{font-size:9.5px!important}' +
     '#ro{position:relative;border:2px solid transparent!important;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(110deg,#1250bd,#38bdf8,#8b5cf6,#1250bd) border-box!important;background-size:100% 100%,300% 100%!important;animation:jt-line 5s linear infinite}' +
-    '#ro>div:first-child{position:relative;overflow:hidden}#ro>div:first-child:after{content:"";position:absolute;left:-40%;bottom:0;width:40%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#1250bd,#38bdf8,transparent);animation:jt-run 2.2s linear infinite}#ro>div:first-child span{animation:jt-blink 1.2s ease-in-out infinite;display:inline-block}' +
-    '#ro>div:last-child>div{position:relative;overflow:hidden;animation:jt-in .6s ease both}#ro>div:last-child>div:nth-child(2){animation-delay:.12s}#ro>div:last-child>div:nth-child(3){animation-delay:.24s}#ro>div:last-child>div:nth-child(4){animation-delay:.36s}#ro>div:last-child>div:nth-child(5){animation-delay:.48s}#ro>div:last-child>div:after{content:"";position:absolute;top:0;bottom:0;left:-30%;width:22%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(56,189,248,.16),transparent);animation:jt-run 3.5s ease-in-out infinite}' +
-    '@keyframes jt-line{to{background-position:0 0,300% 0}}@keyframes jt-run{to{left:130%}}@keyframes jt-blink{50%{opacity:.35}}@keyframes jt-in{from{opacity:0;transform:translateX(30px)}}@media (prefers-reduced-motion:reduce){#ro,#ro *,#ro *:after{animation:none!important}}';
+    '#ro>div:first-child span{animation:jt-blink 1.2s ease-in-out infinite;display:inline-block}' +
+    '#ro>div:last-child>div{animation:jt-in .6s ease both}#ro>div:last-child>div:nth-child(2){animation-delay:.12s}#ro>div:last-child>div:nth-child(3){animation-delay:.24s}#ro>div:last-child>div:nth-child(4){animation-delay:.36s}#ro>div:last-child>div:nth-child(5){animation-delay:.48s}' +
+    '#ro>div:last-child>div>:first-child{animation:jt-ring 1.8s ease-out infinite}#ro>div:last-child>div>:last-child{animation:jt-pop 2.4s ease-in-out infinite}' +
+    '.jt-sup{display:flex!important;justify-content:center;align-items:center;gap:10px;margin-top:10px;padding:16px!important;border-radius:14px!important;background:linear-gradient(110deg,#1250bd,#2f86ff,#38bdf8,#1250bd)!important;background-size:300% 100%!important;color:#fff!important;font-size:18px!important;font-weight:800!important;animation:jt-flow 3s linear infinite,jt-pop 1.8s ease-in-out infinite}' +
+    '@keyframes jt-line{to{background-position:0 0,300% 0}}@keyframes jt-blink{50%{opacity:.35}}@keyframes jt-in{from{opacity:0;transform:translateY(18px)}}@keyframes jt-ring{0%{box-shadow:0 0 0 0 rgba(47,134,255,.55)}100%{box-shadow:0 0 0 11px rgba(47,134,255,0)}}@keyframes jt-pop{50%{transform:scale(1.04)}}@keyframes jt-flow{to{background-position:300% 0}}@media (prefers-reduced-motion:reduce){#ro,#ro *,.jt-sup{animation:none!important}}';
   document.head.appendChild(css);
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
 
@@ -21,7 +24,9 @@
       var card = m.dataset.card, label = card ? (b.querySelector('span') || {}).textContent : b.dataset.name;
       var out = X.out.indexOf((card ? 'custom|' + card : m.id.replace('View', '')) + '|' + label) !== -1;
       if (b.classList.contains('jt-out') !== out) b.classList.toggle('jt-out', out);
-      if (out && b.classList.contains('on')) b.classList.remove('on');
+      var lock = !!card && m.dataset.locked === '1';
+      if (b.classList.contains('jt-locked') !== lock) b.classList.toggle('jt-locked', lock);
+      if ((out || lock) && b.classList.contains('on')) b.classList.remove('on');
     });
   }
 
@@ -34,6 +39,7 @@
     var hero = m.querySelector('.pv-hero'); hero.parentNode.insertBefore(p, hero.nextSibling);
     function draw(spent, used) {
       var pct = Math.min(100, Math.floor(spent / o.target * 100)), open = spent >= o.target && !used;
+      m.dataset.locked = open ? '' : '1';
       var box = function (t, v, c) { return '<div style="flex:1;border:1px solid #fde2d0;border-radius:12px;padding:12px"><small style="color:#d97706">' + t + '</small><br><b style="font-size:21px;color:' + c + '">৳' + v + '</b></div>'; };
       p.innerHTML = '<div style="background:#1250bd;color:#fff;padding:13px;font-weight:700;text-align:center">' + (open ? '🔓 অফারটি আপনার জন্য আনলক হয়েছে' : used ? '✓ এই মাসের অফার নেওয়া হয়েছে' : '🔒 এই প্রোডাক্টটি শুধু বিশেষ ইউজারদের জন্য') + '</div><div style="padding:14px"><div style="margin-bottom:10px">মোট <b style="color:#ea580c">৳' + o.target + '</b> বা তার বেশি টপ আপ করলে আনলক হবে' + (o.monthly ? '। মাসে একবার নেওয়া যাবে।' : '।') + '</div><div style="display:flex;gap:10px">' + box('আপনার মোট খরচ', spent, '#16a34a') + box('আনলক টার্গেট', o.target, '#ea580c') + '</div><div style="display:flex;justify-content:space-between;margin:12px 0 6px;font-weight:700;color:#b45309"><span>অগ্রগতি</span><span>' + pct + '%</span></div><div style="height:12px;border-radius:99px;background:#fef3c7"><div style="height:100%;width:' + pct + '%;border-radius:99px;background:#1250bd;transition:width .8s"></div></div>' + (spent < o.target ? '<div style="margin-top:12px;padding:10px;border-radius:10px;background:#fff7ed">আরও <b style="color:#ea580c">' + (o.target - spent) + ' টাকার</b> টপ আপ করলেই আনলক হবে!</div>' : '') + '</div>';
     }
@@ -47,14 +53,51 @@
   }
   setInterval(function () { stock(); offer(); }, 400);
 
-  // Contact Us পেজ: কল, মেসেঞ্জার, WhatsApp, ইমেইল
-  var ct = document.getElementById('ctView'), c = X.contact || {};
-  if (ct) {
-    var rows = [[c.phone, 'tel:' + c.phone, '#0ea5e9', '📞', 'আমাদের সাথে সরাসরি কথা বলতে এখানে ক্লিক করুন।'], [c.messenger, c.messenger, '#a855f7', '💬', 'মেসেঞ্জারে লাইভ চ্যাটের জন্য এখানে ক্লিক করুন।'], [c.whatsapp, 'https://wa.me/' + c.whatsapp, '#25d366', '<img src="/whatsapp.png" alt="" style="width:100%;border-radius:50%">', 'হোয়াটসঅ্যাপে লাইভ চ্যাটের জন্য এখানে ক্লিক করুন।'], [c.email, 'mailto:' + c.email, '#f59e0b', '✉️', 'আমাদের সাপোর্টে ইমেইল করতে এখানে ক্লিক করুন।']].filter(function (r) { return r[0]; });
-    var box = document.createElement('div');
-    box.innerHTML = rows.map(function (r) { return '<a href="' + esc(r[1]) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:14px;background:#fff;color:#334155;border:1px solid #dbeafe;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 4px 12px rgba(30,64,175,.07)"><span style="width:38px;height:38px;flex:none;border-radius:50%;background:' + r[2] + '22;display:flex;align-items:center;justify-content:center;font-size:20px">' + r[3] + '</span><span>' + r[4] + '</span></a>'; }).join('');
-    var first = ct.querySelector('.ct-card'); if (first) first.parentNode.insertBefore(box, first); else ct.appendChild(box);
+  // Contact Us পেজ: নতুন অপশনগুলো আগের কার্ডের ডিজাইনেই, আর অ্যাডমিনের সাজানো ক্রমে
+  var ct = document.getElementById('ctView'), c = X.contact || {}, first = ct && ct.querySelector('.ct-card');
+  if (first) {
+    var svg = function (d) { return '<svg viewBox="0 0 24 24" style="width:26px;height:26px;fill:#fff"><path d="' + d + '"/></svg>'; };
+    var rows = [['call', c.phone, 'tel:' + c.phone, '#0ea5e9', '#0369a1', svg('M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2 5.6 1.4V21C10.6 21 3 13.4 3 3h4.4l1.4 5.6z'), 'Phone Call', 'সরাসরি কথা বলতে চাপুন'],
+      ['messenger', c.messenger, c.messenger, '#a855f7', '#d946ef', svg('M12 2C6.4 2 2 6.1 2 11.300c0 3 1.500 5.600 3.800 7.300V22l3.400-1.900c.9.25 1.850.4 2.800.4 5.600 0 10-4.100 10-9.200S17.600 2 12 2zm1 12.400-2.500-2.700-4.900 2.700 5.400-5.700 2.600 2.700 4.800-2.700z'), 'Messenger', 'মেসেঞ্জারে লাইভ চ্যাট'],
+      ['whatsapp', c.whatsapp, 'https://wa.me/' + c.whatsapp, '#25d366', '#128c4a', '<img src="/whatsapp.png" alt="" style="width:100%;height:100%;border-radius:inherit">', 'WhatsApp', 'হোয়াটসঅ্যাপে লাইভ চ্যাট'],
+      ['email', c.email, 'mailto:' + c.email, '#f59e0b', '#d97706', svg('M3 5h18v14H3zm1.500 2L12 13l7.500-6z'), 'Email Support', 'সাপোর্টে ইমেইল করুন']];
+    rows.forEach(function (r) {
+      if (!r[1]) return;
+      var a = first.cloneNode(true); a.removeAttribute('data-link'); a.setAttribute('data-ck', r[0]); a.href = r[2]; a.target = '_blank'; a.rel = 'noopener'; a.onclick = null; a.style.cssText = '--c1:' + r[3] + ';--c2:' + r[4];
+      a.querySelector('.ct-ic').innerHTML = r[5]; a.querySelector('.ct-tx b').textContent = r[6]; a.querySelector('.ct-tx small').textContent = r[7];
+      first.parentNode.appendChild(a);
+    });
+    var key = function (a) { return a.getAttribute('data-ck') || a.getAttribute('data-link'); }, order = c.order || [];
+    [].slice.call(ct.querySelectorAll('.ct-card')).sort(function (a, b) { var x = order.indexOf(key(a)), y = order.indexOf(key(b)); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); }).forEach(function (a) { a.parentNode.appendChild(a); });
   }
+
+  // প্রোফাইল মেনুতে Log Out-এর নিচে বড় Support বাটন
+  setInterval(function () {
+    var dr = document.querySelector('.pf-dr>div'); if (!dr || !ct || dr.querySelector('.jt-sup')) return;
+    var b = document.createElement('button'), list = document.createElement('div'); b.type = 'button'; b.className = 'jt-sup'; b.textContent = '🎧 Support'; list.hidden = true;
+    [].forEach.call(ct.querySelectorAll('.ct-card'), function (a) {
+      if (getComputedStyle(a).display === 'none' || a.getAttribute('href') === '#') return;
+      var l = document.createElement('a'); l.href = a.getAttribute('href'); l.target = '_blank'; l.rel = 'noopener'; l.textContent = a.querySelector('.ct-tx b').textContent;
+      l.style.cssText = 'display:block;margin-top:8px;padding:12px 14px;border-radius:12px;color:#fff;font-weight:700;background:linear-gradient(110deg,' + (a.style.getPropertyValue('--c1') || '#229ed9') + ',' + (a.style.getPropertyValue('--c2') || '#0b78b8') + ')';
+      list.appendChild(l);
+    });
+    b.onclick = function (e) { e.stopPropagation(); list.hidden = !list.hidden; if (!list.hidden) list.scrollIntoView({ block: 'nearest' }); };
+    dr.appendChild(b); dr.appendChild(list);
+  }, 200);
+
+  // Gmail দিয়ে লগইনের পর "Please wait..."
+  var was, wt = setInterval(function () {
+    if (!window.firebase || !firebase.apps || !firebase.apps.length || !firebase.auth) return;
+    clearInterval(wt);
+    firebase.auth().onAuthStateChanged(function (u) {
+      if (u && was === null) {
+        var w = document.createElement('div'); w.id = 'jt-wait'; w.textContent = 'Please wait...';
+        w.style.cssText = 'position:fixed;left:0;right:0;top:76px;bottom:0;z-index:2500;background:#f4f7fd;color:#0f172a;text-align:center;padding-top:28px;font-size:20px';
+        document.body.appendChild(w); setTimeout(function () { w.remove(); }, 1200);
+      }
+      was = u;
+    });
+  }, 100);
 
   // Home চাপলে যেকোনো জায়গা থেকে সরাসরি হোমের উপরে
   addEventListener('click', function (e) {

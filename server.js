@@ -1099,7 +1099,7 @@ async function handleApi(req, res, pathname) {
         const c = b.contact, url = (v) => { let u = String(v || '').trim(); if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u; if (u && !/^https?:\/\/[^\s"'<>]{3,300}$/i.test(u)) throw new Error('লিংকটা ঠিক নেই'); return u; };
         const digits = (v) => { let d = String(v || '').replace(/[^\d+]/g, '').slice(0, 16); return d; };
         let wa = digits(c.whatsapp).replace('+', ''); if (/^01\d{9}$/.test(wa)) wa = '88' + wa;
-        next.contact = { phone: digits(c.phone), messenger: url(c.messenger), whatsapp: wa, email: /^[^\s@"'<>]+@[^\s@"'<>]+$/.test(c.email || '') ? c.email : '' };
+        next.contact = { order: (Array.isArray(c.order) ? c.order : []).map(String).slice(0, 10), phone: digits(c.phone), messenger: url(c.messenger), whatsapp: wa, email: /^[^\s@"'<>]+@[^\s@"'<>]+$/.test(c.email || '') ? c.email : '' };
       }
       if (Object.keys(next).length) await commit(Object.assign({}, config, next), 'Update stock, offers, contact', [], []);
       return sendJson(res, 200, Object.assign({ products: allProducts() }, publicExtra()));

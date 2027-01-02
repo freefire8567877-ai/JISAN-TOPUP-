@@ -4,17 +4,17 @@
   function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, 3000); }
   var box = document.createElement('div');
   var S = 'width:100%;box-sizing:border-box;padding:14px;margin-top:10px;border:1px solid #cbd5e1;border-radius:12px;font-size:16px';
-  box.innerHTML = '<p style="text-align:center;margin:16px 0 4px;opacity:.6">অথবা</p><input id="emMail" type="email" placeholder="জিমেইল" style="' + S + '"><input id="emPass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" style="' + S + '">' +
-    '<button type="button" id="emIn" style="' + S + ';border:0;background:#2563eb;color:#fff;font-weight:700">লগ ইন</button>' +
-    '<button type="button" id="emUp" style="' + S + ';background:none;color:#2563eb;font-weight:700">নতুন অ্যাকাউন্ট খুলুন</button>' +
-    '<button type="button" id="emForgot" style="' + S + ';border:0;background:none;color:#64748b">পাসওয়ার্ড ভুলে গেছেন?</button>';
+  box.innerHTML = '<p style="text-align:center;margin:16px 0 4px;opacity:.6">OR</p><input id="emMail" type="email" placeholder="Gmail" style="' + S + '"><input id="emPass" type="password" placeholder="Password" style="' + S + '">' +
+    '<button type="button" id="emIn" style="' + S + ';border:0;background:#2563eb;color:#fff;font-weight:700">Login</button>' +
+    '<div style="display:flex;justify-content:space-between;margin-top:10px"><button type="button" id="emUp" style="border:0;background:none;padding:4px 0;color:#2563eb;font-weight:700;font-size:13px">Registration</button>' +
+    '<button type="button" id="emForgot" style="border:0;background:none;padding:4px 0;color:#64748b;font-size:13px">Forgot password?</button></div>';
   $('lgGoogle').after(box);
   function need() { if (!auth) toast('লগইন এখনো চালু হয়নি'); return !!auth; }
   var errs = { 'auth/invalid-credential': 'জিমেইল বা পাসওয়ার্ড ঠিক নেই', 'auth/email-already-in-use': 'এই জিমেইলে অ্যাকাউন্ট আছে, লগ ইন করুন', 'auth/weak-password': 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন', 'auth/invalid-email': 'সঠিক জিমেইল দিন' };
   function run(p) { p.catch(function (e) { toast(errs[e.code] || 'সমস্যা হয়েছে: ' + e.code); }); }
   function creds(method) { if (need()) run(auth[method]($('emMail').value.trim(), $('emPass').value)); }
   $('emIn').onclick = function () { creds('signInWithEmailAndPassword'); };
-  $('emUp').onclick = function () { creds('createUserWithEmailAndPassword'); };
+  $('emUp').onclick = function () { if (!$('emMail').value || !$('emPass').value) return toast('Enter Gmail and a new password, then tap Registration'); creds('createUserWithEmailAndPassword'); };
   $('emForgot').onclick = function () { if (need()) run(auth.sendPasswordResetEmail($('emMail').value.trim()).then(function () { toast('রিসেট লিংক ইমেইলে পাঠানো হয়েছে'); })); };
   $('lgGoogle').onclick = function () { if (need()) run(auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())); };
   // লগইন ছাড়া কোনো প্যাকেজে চাপ দিলে সরাসরি লগইন পেজ
