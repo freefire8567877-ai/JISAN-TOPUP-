@@ -16,15 +16,29 @@
   var MENU = [['প্রধান', [['Dashboard', 'ড্যাশবোর্ড', 'M3 12l9-9 9 9M5 10v11h14V10'], ['Orders', 'অর্ডার', 'M4 8h16v12H4zM8 8V5h8v3'], ['Deposits', 'টাকা জমার অনুরোধ', 'M12 4v12M6 12l6 6 6-6']]],
     ['ইউজার ও টাকা', [['Users', 'ইউজার', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-6 15-6 16 0'], ['Wallet Manager', 'ওয়ালেট', 'M3 6h18v13H3zM16 12h3'], ['Leaderboard', 'সেরা ক্রেতা', 'M5 21V11h4v10M10 21V4h4v17M15 21v-7h4v7']]],
     ['দোকান সাজানো', [['Home Page', 'প্রোডাক্ট ও হোম পেজ', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'], ['Categories', 'ক্যাটাগরি', 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5'], ['Banners', 'স্লাইড ব্যানার', 'M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5'], ['Notice', 'নোটিস', 'M4 9v6h4l8 5V4L8 9zM19 9v6'], ['Popup', 'পপআপ', 'M5 4h14v16H5zM8 16h8'], ['Logo', 'লোগো', 'M12 3l3 6 6 1-4.500 4 1 7-5.500-3-5.500 3 1-7L3 10l6-1z']]],
-    ['সেটিংস', [['Devices', 'ডিভাইস (ফোন লক)', 'M7 2h10v20H7zM11 18h2'], ['Managers', 'ম্যানেজার', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c1-6 13-6 14 0M19 8v6M16 11h6'], ['Payment Settings', 'পেমেন্ট সেটিংস', 'M3 6h18v12H3zM3 10h18'], ['Links', 'সব লিংক (আলাদা আলাদা)', 'M10 14l4-4M9 7l2-2a4 4 0 0 1 6 6l-2 2M15 17l-2 2a4 4 0 0 1-6-6l2-2'], ['Like API', 'অটো লাইক API', 'M7 11v9H4v-9zM7 11l4-8c2 0 3 1 2 4l-1 3h7l-2 10H7'], ['Help Cards', 'সাপোর্ট কার্ড (২টা)', 'M3 5h8v14H3zM13 5h8v14h-8z'], ['Stock', 'স্টক (চালু/বন্ধ)', 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4'], ['Offers', 'বিশেষ অফার (র‍্যাঙ্ক)', 'M6 11h12v9H6zM9 11V7a3 3 0 0 1 6 0v4'], ['Contact', 'কল, মেসেঞ্জার, WhatsApp', 'M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z'], ['Support', 'সাপোর্ট ও WhatsApp', 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4zM17 14h3v5h-3z'], ['Activity Logs', 'কাজের তালিকা', 'M12 7v5l3 2M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9z'], ['Logout', 'লগ আউট', 'M9 4H5v16h4M14 8l4 4-4 4M18 12H9']]]];
+    ['অন-অফ', [['Visibility', 'ক্যাটাগরি ও কার্ড অন-অফ', 'M8 7h8a5 5 0 0 1 0 10H8A5 5 0 0 1 8 7zM16 10v4']]], ['সেটিংস', [['Devices', 'ডিভাইস (ফোন লক)', 'M7 2h10v20H7zM11 18h2'], ['Managers', 'ম্যানেজার', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c1-6 13-6 14 0M19 8v6M16 11h6'], ['Payment Settings', 'পেমেন্ট সেটিংস', 'M3 6h18v12H3zM3 10h18'], ['Links', 'সব লিংক (আলাদা আলাদা)', 'M10 14l4-4M9 7l2-2a4 4 0 0 1 6 6l-2 2M15 17l-2 2a4 4 0 0 1-6-6l2-2'], ['Like API', 'অটো লাইক API', 'M7 11v9H4v-9zM7 11l4-8c2 0 3 1 2 4l-1 3h7l-2 10H7'], ['Help Cards', 'সাপোর্ট কার্ড (২টা)', 'M3 5h8v14H3zM13 5h8v14h-8z'], ['Stock', 'স্টক (চালু/বন্ধ)', 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4'], ['Offers', 'বিশেষ অফার (র‍্যাঙ্ক)', 'M6 11h12v9H6zM9 11V7a3 3 0 0 1 6 0v4'], ['Contact', 'কল, মেসেঞ্জার, WhatsApp', 'M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z'], ['Support', 'সাপোর্ট ও WhatsApp', 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4zM17 14h3v5h-3z'], ['Activity Logs', 'কাজের তালিকা', 'M12 7v5l3 2M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9z'], ['Logout', 'লগ আউট', 'M9 4H5v16h4M14 8l4 4-4 4M18 12H9']]]];
   var TITLE = {}; MENU.forEach(function (g) { g[1].forEach(function (x) { TITLE[x[0]] = x[1]; }); });
   var fromMenu = false, armed = false, opened = false;
   var EDIT = { 'Categories': 'cats', 'Payment Settings': 'pay', 'Banners': 'banners', 'Popup': 'pop', 'Logo': 'logo' };
   function e(s) { return AP.esc(s); }
   var MG = null, edit = null, adding = false;
   // ম্যানেজার হলে শুধু অন করা অপশনগুলো
-  function can(p) { var x = AP.state.perms; return p === 'Logout' || !x || (p !== 'Managers' && p !== 'Devices' && x.indexOf(p) > -1); }
+  function can(p) { var x = AP.state.perms; if (p === 'Visibility') p = 'Categories'; return p === 'Logout' || !x || (p !== 'Managers' && p !== 'Devices' && x.indexOf(p) > -1); }
   function firstPage() { var out = ''; MENU.forEach(function (g) { g[1].forEach(function (x) { if (!out && x[0] !== 'Home Page' && x[0] !== 'Logout' && !EDIT[x[0]] && can(x[0])) out = x[0]; }); }); return out; }
+  var BUILT = [['#topup', 'FREE FIRE TOPUP', [['#ff-likes', 'FF Likes'], ['#uid-topup', 'UID Topup (BD)'], ['#weekly-monthly', 'Weekly/Monthly'], ['#weekly-lite', 'Weekly Lite'], ['#level-up-pass', 'Level Up Pass'], ['#indonesia-server', 'Indonesia Server']]], ['#checker', 'UID CHECKER', [['#uid-checker', 'UID Checker']]]];
+  function visibilityPage() {
+    var off = AP.state.cfg.off || [];
+    var sw = function (key, label, bold) { return '<label style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #e2e8f0">' + (bold ? '<b>' + e(label) + '</b>' : e(label)) + '<input type="checkbox" data-vis="' + e(key) + '"' + (off.indexOf(key) === -1 ? ' checked' : '') + ' style="width:22px;height:22px;accent-color:#16a34a"></label>'; };
+    var all = (AP.state.cfg.cats || []).map(function (c) { return [c.title, c.title, c.items.map(function (i) { return [i.name, i.name]; })]; }).concat(BUILT);
+    return '<div class="apC">✅ টিক থাকলে ওয়েবসাইটে দেখাবে, টিক তুললে লুকাবে।</div>' + all.map(function (c) {
+      return '<div class="apC">' + sw('cat:' + c[0], '📁 ' + c[1], true) + c[2].map(function (i) { return sw('card:' + i[0], i[1]); }).join('') + '</div>';
+    }).join('');
+  }
+  function saveVisibility(box) {
+    var key = box.dataset.vis, off = (AP.state.cfg.off || []).filter(function (k) { return k !== key; });
+    if (!box.checked) off.push(key);
+    AP.api('/api/admin/off', { off: off }).then(function (cfg) { AP.state.cfg = cfg; AP.toast('সেভ হয়েছে', 'ok'); draw(); }).catch(function (x) { AP.toast(x.message, 'bad'); draw(); });
+  }
   var DV = null;
   function deviceSend(body) { AP.api('/api/admin/devices', body).then(function (r) { DV = r; draw(); }).catch(function (x) { AP.toast(x.message, 'bad'); }); }
   function devicesPage() {
@@ -53,8 +67,8 @@
       '<div class="apC" id="mgForm"' + (adding || edit ? '' : ' style="display:none"') + '><b>' + (edit ? 'ম্যানেজার বদলান' : 'নতুন ম্যানেজার') + '</b><input class="apI" id="mgE" type="email" placeholder="ম্যানেজারের জিমেল" value="' + e(cur.email) + '"' + (edit ? ' readonly' : '') + '>' +
       '<input class="apI" id="mgP" type="text" autocomplete="off" placeholder="' + (edit ? 'নতুন পাসওয়ার্ড (না বদলালে খালি)' : 'পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)') + '">' + sw('id="mgA"', cur.active, '<b>অ্যাকাউন্ট চালু</b>');
     MENU.forEach(function (g) {
-      var list = g[1].filter(function (x) { return x[0] !== 'Logout' && x[0] !== 'Managers' && x[0] !== 'Devices'; });
-      h += '<h4 style="margin:16px 0 2px">' + g[0] + '</h4>' + list.map(function (x) { return sw('data-perm="' + x[0] + '"', cur.perms.indexOf(x[0]) > -1, x[1]); }).join('');
+      var list = g[1].filter(function (x) { return x[0] !== 'Logout' && x[0] !== 'Managers' && x[0] !== 'Devices' && x[0] !== 'Visibility'; });
+      if (list.length) h += '<h4 style="margin:16px 0 2px">' + g[0] + '</h4>' + list.map(function (x) { return sw('data-perm="' + x[0] + '"', cur.perms.indexOf(x[0]) > -1, x[1]); }).join('');
     });
     return h + '<br>' + act('mgSave', '', 'Save', 'g') + act('mgNew', '', 'বাতিল', 'o') + '</div>';
   }
@@ -87,12 +101,14 @@
     for (var i = 6; i >= 0; i--) { var d = new Date(Date.now() - i * 864e5).toDateString(), v = items.filter(function (x) { return new Date(x.at).toDateString() === d; }).reduce(function (n, x) { return n + (key ? x[key] : 1); }, 0); days.push([d.slice(0, 3), v]); max = Math.max(max, v); }
     return '<div style="display:flex;align-items:flex-end;gap:6px;height:120px">' + days.map(function (x) { return '<div style="flex:1;text-align:center"><small>' + x[1] + '</small><div style="height:' + (x[1] / max * 80 + 3) + 'px;background:' + color + ';border-radius:6px"></div><small>' + x[0] + '</small></div>'; }).join('') + '</div>';
   }
+  document.addEventListener('change', function (ev) { if (ev.target.dataset && ev.target.dataset.vis !== undefined) saveVisibility(ev.target); });
   function draw() {
     if (page && !can(page)) page = firstPage();
     menu(); ap.querySelector('#apTitle').textContent = TITLE[page] || 'ম্যানেজার প্যানেল'; ap.querySelector('[data-back]').hidden = page === 'Dashboard' || page === firstPage();
     var close = ap.querySelector('[data-close]'); if (close) close.hidden = !can('Home Page');
     if (!page) { main.textContent = AP.state.perms && AP.state.perms.length ? '☰ মেনু থেকে অপশন বাছাই করুন' : 'এখনো কোনো অপশন চালু করা হয়নি'; return; }
     if (page === 'Managers') { main.innerHTML = managersPage(); return; }
+    if (page === 'Visibility') { main.innerHTML = visibilityPage(); return; }
     if (page === 'Devices') { main.innerHTML = devicesPage(); return; }
     if (!D && page !== 'Support' && page !== 'Notice' && page !== 'Links' && page !== 'Stock' && page !== 'Offers' && page !== 'Contact' && page !== 'Help Cards' && page !== 'Like API') { main.textContent = 'লোড হচ্ছে...'; return; }
     D = D || { users: [], topups: [], orders: [], logs: [] };

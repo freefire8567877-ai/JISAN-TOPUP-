@@ -207,7 +207,10 @@ function catImages(cfg) {
   return out;
 }
 function catsHtml() {
-  return (config.cats || DEFAULT_CATS).filter(function (c) { return c.items.length; }).map(function (c) {
+  const off = config.off || [];
+  return (config.cats || DEFAULT_CATS).filter(function (c) { return off.indexOf('cat:' + c.title) === -1; })
+    .map(function (c) { return { title: c.title, items: c.items.filter(function (i) { return off.indexOf('card:' + i.name) === -1; }) }; })
+    .filter(function (c) { return c.items.length; }).map(function (c) {
     return '<div class="sec"><h2><em>' + esc(c.title) + '</em></h2></div>\n  <div class="grid">' + c.items.map(function (i) {
       const src = i.img ? '/uploads/' + i.img : '/Main%20logo.jpg';
       const pk = i.packages || [];
@@ -219,9 +222,16 @@ function catsHtml() {
 const CX_JS = '<script>(' + cxClient.toString() + ')();</script>';
 
 const stockKey = (b) => (b.view === 'custom' ? 'custom|' + b.card : b.view) + '|' + b.pack;
+// অ্যাডমিন বন্ধ করে রাখা কার্ড কেনা যাবে না
+const CARD_OF = { ff: 'ff-likes', uid: 'uid-topup', wm: 'weekly-monthly', wl: 'weekly-lite', lu: 'level-up-pass', in: 'indonesia-server' };
+function isOff(b) {
+  const off = config.off || [];
+  if (b.view !== 'custom') return off.indexOf('card:#' + CARD_OF[b.view]) !== -1 || off.indexOf('cat:#topup') !== -1;
+  return off.indexOf('card:' + b.card) !== -1 || (config.cats || DEFAULT_CATS).some(function (c) { return off.indexOf('cat:' + c.title) !== -1 && c.items.some(function (i) { return i.name === b.card; }); });
+}
 function priceOf(b) {
   const item = basePriceOf(b);
-  if (item) { item.out = (config.stock || []).indexOf(stockKey(b)) !== -1; item.offer = (b.view === 'custom' && (config.offers || {})[b.card]) || null; }
+  if (item) { item.out = isOff(b) || (config.stock || []).indexOf(stockKey(b)) !== -1; item.offer = (b.view === 'custom' && (config.offers || {})[b.card]) || null; }
   return item;
 }
 const VIEWS = { ff: 'FF Likes', uid: 'UID Topup', wm: 'Weekly/Monthly', wl: 'Weekly Lite', lu: 'Level Up Pass', in: 'Indonesia Server' };
@@ -316,6 +326,7 @@ function loadLocal() {
     if (/^\d{10,15}$/.test(j.wa || '')) config.wa = j.wa;
     if (typeof j.notice === 'string') config.notice = j.notice;
     if (Array.isArray(j.hidden)) config.hidden = j.hidden;
+    if (Array.isArray(j.off)) config.off = j.off;
     if (Array.isArray(j.help)) config.help = j.help;
     ['stock', 'offers', 'contact'].forEach(function (k) { if (j[k]) config[k] = j[k]; });
     if (j.slinks && typeof j.slinks === 'object') config.slinks = j.slinks;
@@ -726,6 +737,13 @@ function applySiteConfig(html) {
   }
   html = applyProducts(html);
   html = html.replace(/<div class="sec"><h2><em>FREE FIRE TOPUP/, function (m) { return catsHtml() + m; });
+  // বন্ধ করা আগের ক্যাটাগরি ও কার্ড লুকানো
+  html = html.replace('<div class="sec"><h2><em>FREE FIRE TOPUP', '<div class="sec jt-topup"><h2><em>FREE FIRE TOPUP').replace('<div class="sec"><h2><em>UID CHECKER', '<div class="sec jt-checker"><h2><em>UID CHECKER');
+  const hide = (config.off || []).map(function (k) {
+    if (k === 'cat:#topup' || k === 'cat:#checker') return '.jt-' + k.slice(5) + ',.jt-' + k.slice(5) + '+.grid';
+    return /^card:#[a-z-]+$/.test(k) ? '.grid a.card[data-open="' + k.slice(6) + '"]' : '';
+  }).filter(Boolean);
+  if (hide.length) html = html.replace('</head>', function () { return '<style>' + hide.join(',') + '{display:none!important}</style></head>'; });
   html = applyTexts(html, inj);
   if (inj.length) html = html.replace('window.ACCOUNT_CONFIG = window.ACCOUNT_CONFIG || {};', function (m) { return m + '\n' + inj.join('\n'); });
   return html;
@@ -873,6 +891,7 @@ function currentView() {
     }),
     banners: bannerList().map(function (e) { return { id: e, src: bannerSrc(e), isDefault: !isUploaded(e) }; }),
     bannersCustom: !!config.banners,
+    off: config.off || [],
     quick: config.quick || DEFAULT_QUICK,
     quickCustom: !!config.quick,
     maxBanners: MAX_BANNERS,
@@ -1139,6 +1158,13 @@ async function handleApi(req, res, pathname) {
       });
       const next = Object.assign({}, config, { cats: cats }), keep = catImages(next);
       await commit(next, 'Update categories', add, known.filter(function (n) { return keep.indexOf(n) === -1; }));
+      return sendJson(res, 200, currentView());
+    }
+
+    if (req.method === 'POST' && pathname === '/api/admin/off') {
+      const body = await readJson(req, 16 * 1024);
+      const off = (Array.isArray(body.off) ? body.off : []).filter(function (k) { return typeof k === 'string' && /^(cat|card):.{1,120}$/.test(k); }).slice(0, 200);
+      await commit(Object.assign({}, config, { off: off }), 'Update visibility', [], []);
       return sendJson(res, 200, currentView());
     }
 

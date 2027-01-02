@@ -66,7 +66,7 @@ async function allowed(perms, path, b) {
   if (name === 'upload' || name === 'reset') return byKind(b.kind);
   if (name === 'texts') return Object.keys(b.texts || {}).every((k) => (k === 'pop' ? has('Popup', 'Home Page') : has('Home Page')));
   if (name === 'links') return has('Links') || (b.off === undefined && Object.keys(b.links || {}).join() === '__pop' && has('Popup'));
-  const one = { banner: ['Banners'], blink: ['Banners'], cats: ['Categories'], quick: ['Home Page', 'Links'], packages: ['Home Page'], product: ['Home Page'], resync: ['Home Page'],
+  const one = { banner: ['Banners'], blink: ['Banners'], cats: ['Categories'], off: ['Categories'], quick: ['Home Page', 'Links'], packages: ['Home Page'], product: ['Home Page'], resync: ['Home Page'],
     helpcards: ['Help Cards'], notice: ['Notice'], support: ['Support'] }[name];
   return !!one && has(...one);
 }
